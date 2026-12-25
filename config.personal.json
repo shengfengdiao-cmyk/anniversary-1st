@@ -108,17 +108,190 @@
       "date": "2026"
     }
   ],
+  "monthlyChapters": [
+    {
+      "month": 1,
+      "monthLabel": "一月",
+      "monthEn": "JANUARY",
+      "title": "第一次见面",
+      "photos": [
+        {
+          "url": "/memories/m01-1.webp",
+          "width": 227,
+          "height": 404
+        },
+        {
+          "url": "/memories/m01-2.webp",
+          "width": 524,
+          "height": 387
+        },
+        {
+          "url": "/memories/m01-3.webp",
+          "caption": "被弄丢的玩偶",
+          "width": 810,
+          "height": 1440
+        }
+      ]
+    },
+    {
+      "month": 2,
+      "monthLabel": "二月",
+      "monthEn": "FEBRUARY",
+      "title": "广州",
+      "photos": [
+        {
+          "url": "/memories/m02-1.webp",
+          "width": 298,
+          "height": 531
+        }
+      ]
+    },
+    {
+      "month": 3,
+      "monthLabel": "三月",
+      "monthEn": "MARCH",
+      "title": "",
+      "photos": [
+        {
+          "url": "/memories/m03-1.webp",
+          "width": 245,
+          "height": 532
+        },
+        {
+          "url": "/memories/m03-2.webp",
+          "caption": "给我买的拖鞋",
+          "width": 367,
+          "height": 489
+        }
+      ]
+    },
+    {
+      "month": 4,
+      "monthLabel": "四月",
+      "monthEn": "APRIL",
+      "title": "珠海",
+      "photos": [
+        {
+          "url": "/memories/m04-1.webp",
+          "width": 432,
+          "height": 576
+        },
+        {
+          "url": "/memories/m04-2.webp",
+          "width": 437,
+          "height": 582
+        }
+      ]
+    },
+    {
+      "month": 6,
+      "monthLabel": "六月",
+      "monthEn": "JUNE",
+      "title": "顺德",
+      "subtitle": "带我第一次吃海底捞",
+      "photos": [
+        {
+          "url": "/memories/m06-1.webp",
+          "width": 1024,
+          "height": 1366
+        }
+      ]
+    },
+    {
+      "month": 7,
+      "monthLabel": "七月",
+      "monthEn": "JULY",
+      "title": "给我买的手表",
+      "photos": [
+        {
+          "url": "/memories/m07-1.webp",
+          "width": 1200,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "month": 8,
+      "monthLabel": "八月",
+      "monthEn": "AUGUST",
+      "title": "手表有专属壁纸啦",
+      "photos": [
+        {
+          "url": "/memories/m08-1.webp",
+          "width": 1200,
+          "height": 1600
+        },
+        {
+          "url": "/memories/m08-2.webp",
+          "width": 719,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "month": 9,
+      "monthLabel": "九月",
+      "monthEn": "SEPTEMBER",
+      "title": "谁拿我手机自拍",
+      "photos": [
+        {
+          "url": "/memories/m09-1.webp",
+          "width": 1200,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "month": 10,
+      "monthLabel": "十月",
+      "monthEn": "OCTOBER",
+      "title": "给我买的蛋糕",
+      "photos": [
+        {
+          "url": "/memories/m10-1.webp",
+          "width": 1200,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "month": 11,
+      "monthLabel": "十一月",
+      "monthEn": "NOVEMBER",
+      "title": "给你买的小猪水杯",
+      "photos": [
+        {
+          "url": "/memories/m11-1.webp",
+          "width": 899,
+          "height": 1600
+        }
+      ]
+    },
+    {
+      "month": 12,
+      "monthLabel": "十二月",
+      "monthEn": "DECEMBER",
+      "title": "第一次吃自己的生日蛋糕",
+      "photos": [
+        {
+          "url": "/memories/m12-1.webp",
+          "width": 1200,
+          "height": 1600
+        }
+      ]
+    }
+  ],
   "loveLetter": {
     "enabled": true,
     "title": "致最爱的你 · 一周年",
     "envelopeHint": "点击火漆印，拆开这封一周年信件",
     "greeting": "亲爱的女孩：",
     "paragraphs": [
-      "当你打开这封信的时候，我们已经从 2026 年的第一天，一起走到了 2027 年的新起点。整整三百六十五天，听起来很长，但和你在一起，却又觉得每一天都过得像风一样轻快。",
-      "这一年里，我们一起吃过很多顿热气腾腾的饭，拍过很多张或搞怪或温柔的合照，也在无数个平淡的清晨与夜晚里，慢慢成为了彼此最踏实的依靠。很多以前觉得普通的瞬间，因为身边是你，都变成了值得反复回味的珍藏。",
-      "谢谢你的出现，让我真切地感受到什么是「得偿所愿」。谢谢你包容我的小笨拙，也谢谢你在我面前总是那么真实、可爱、闪闪发光。",
-      "一周年只是我们的第一章。新的一年，我还想牵着你的手去更多没去过的地方，看更多次日落，拍更多张合影，把「我们」的故事一页一页温柔地写下去。",
-      "一周年快乐，我的女孩。往后余生，请继续多多指教呀。（这封信可以在 config.personal.json 的 loveLetter 字段中替换成你亲手写给她的专属情书）"
+      "当你滑到这一页、拆开这封信的时候，我们已经从 2026 年的起点，一起走到了 2027 年的新一年。整整三百六十五天，回过头再从一月翻到十二月，每一张照片背后，都是我舍不得忘记的心动瞬间。",
+      "还记得一月第一次见面后，你说「盲盒开对了」，那天连后来被弄丢的小玩偶，现在想起来都带着一点甜甜的笑意。后来我们一起去了广州、珠海、顺德，你带我第一次吃海底捞，给我买舒服的拖鞋、手表和好吃的蛋糕，我给手表换上了我们的专属壁纸，也把给你挑的小猪水杯记进了秋天里。",
+      "最喜欢的，还是你在我面前毫无顾忌的样子——偷偷拿我手机自拍、对着镜头搞怪、在我身边安心地笑。等到十二月一起吹灭草莓生日蛋糕的蜡烛，我比任何时候都更确定：能遇见你，真的是「得偿所愿」。",
+      "一周年不是终点，而是我们故事的第一章。往后的二月、六月、十二月，还有数不清的春夏秋冬，我都想继续牵着你的手，陪你吃更多顿热腾腾的饭，拍更多张属于我们的合影。",
+      "一周年快乐，我最爱的女孩。谢谢你这一年的偏爱与陪伴，往后余生，请继续多多指教呀。"
     ],
     "signature": "永远爱你的男孩",
     "date": "2027.01.01"
@@ -129,7 +302,7 @@
     "previewKey": "2027",
     "badge": "TIME CAPSULE · 2027.01.01",
     "title": "一周年秘密惊喜",
-    "lockedSubtitle": "里面藏着我们这一年的足迹，还有一封写给你的长信",
+    "lockedSubtitle": "里面藏着我们这一年的月度回忆绘本，还有一封写给你的长信",
     "lockedHint": "这份只属于我们的时间胶囊，会在跨年零点准时为你开启",
     "lockedClickMessage": "🤫 秘密还在封存中哦，再等 {days} 天 {hours} 时 {minutes} 分 {seconds} 秒就能打开啦～",
     "unlockedTitle": "一周年秘密惊喜已解锁",
@@ -137,8 +310,17 @@
     "openButtonText": "✨ 拆开一周年秘密惊喜",
     "modalBadge": "OUR 1ST ANNIVERSARY · 2026.01.01 — 2027.01.01",
     "modalTitle": "致亲爱的女孩 · 一周年快乐",
-    "modalIntro": "谢谢你把这一整年，都过成了我最喜欢的模样。慢慢翻看我们的足迹，再拆开写给你的那封专属情书吧。",
-    "celebrateMessage": "一周年快乐！2026 到 2027，谢谢你一直在我身边 💕"
+    "modalIntro": "从一月到十二月，慢慢向下滑动重温我们这一年的每一页，再拆开写给你的那封专属情书吧。",
+    "celebrateMessage": "一周年快乐！2026 到 2027，谢谢你一直在我身边 💕",
+    "blessing": {
+      "badge": "✦ 2026.01.01 — 2027.01.01 ✦",
+      "title": "一周年快乐 · 致最爱的你",
+      "paragraphs": [
+        "从一月第一次见面的心跳，到二月广州、四月珠海、六月顺德的每一次并肩同行；从被弄丢的玩偶、给我买的拖鞋、戴在手腕上有专属壁纸的手表，到小猪水杯和十二月甜甜的生日蛋糕——翻完这一页页，才发现原来我们一起攒下了这么多闪闪发光的瞬间。",
+        "谢谢你把这一整年的春夏秋冬，都过成了我最偏爱的模样。那些藏在日常里的小偏爱、小搞怪和每一句温柔的回应，我都悄悄记在了心里。"
+      ],
+      "closing": "一周年快乐，我的女孩。新的一年，还想牵着你的手，续写属于我们的下一本年册 ♥"
+    }
   },
   "timers": [
     {

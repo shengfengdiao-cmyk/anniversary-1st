@@ -1,6 +1,8 @@
 import type {
   AnniversaryMark,
   Config,
+  MonthlyChapter,
+  MonthlyPhoto,
   MusicConfig,
   MusicPlayMode,
   MusicStartPolicy,
@@ -286,6 +288,95 @@ export function stripBasePath(pathname: string, baseUrl?: string): string {
     return normalized.slice(prefix.length) || '/';
   }
   return normalized;
+}
+
+const MONTH_LABELS_ZH = [
+  '一月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+];
+
+const MONTH_LABELS_EN = [
+  'JANUARY',
+  'FEBRUARY',
+  'MARCH',
+  'APRIL',
+  'MAY',
+  'JUNE',
+  'JULY',
+  'AUGUST',
+  'SEPTEMBER',
+  'OCTOBER',
+  'NOVEMBER',
+  'DECEMBER',
+];
+
+export function resolveMonthlyChapters(
+  config: Pick<Config, 'monthlyChapters'>,
+  baseUrl?: string,
+): MonthlyChapter[] {
+  const raw = Array.isArray(config.monthlyChapters) ? config.monthlyChapters : [];
+  const normalized: MonthlyChapter[] = [];
+
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const month = typeof item.month === 'number' && Number.isFinite(item.month)
+      ? Math.trunc(item.month)
+      : 0;
+    if (month < 1 || month > 12) continue;
+
+    const rawPhotos = Array.isArray(item.photos) ? item.photos : [];
+    const photos: MonthlyPhoto[] = [];
+    for (const photo of rawPhotos) {
+      if (!photo || typeof photo !== 'object') continue;
+      const rawUrl = typeof photo.url === 'string' ? photo.url.trim() : '';
+      if (!rawUrl) continue;
+      const resolved: MonthlyPhoto = {
+        url: withBase(rawUrl, baseUrl),
+      };
+      const caption = typeof photo.caption === 'string' ? photo.caption.trim() : '';
+      if (caption) resolved.caption = caption;
+      if (typeof photo.width === 'number' && Number.isFinite(photo.width) && photo.width > 0) {
+        resolved.width = photo.width;
+      }
+      if (typeof photo.height === 'number' && Number.isFinite(photo.height) && photo.height > 0) {
+        resolved.height = photo.height;
+      }
+      photos.push(resolved);
+    }
+
+    const monthLabel =
+      typeof item.monthLabel === 'string' && item.monthLabel.trim()
+        ? item.monthLabel.trim()
+        : MONTH_LABELS_ZH[month - 1] || `${month}月`;
+    const monthEn =
+      typeof item.monthEn === 'string' && item.monthEn.trim()
+        ? item.monthEn.trim()
+        : MONTH_LABELS_EN[month - 1] || '';
+    const title = typeof item.title === 'string' ? item.title.trim() : '';
+    const subtitle = typeof item.subtitle === 'string' ? item.subtitle.trim() : '';
+
+    const chapter: MonthlyChapter = {
+      month,
+      monthLabel,
+      monthEn,
+      title,
+      photos,
+    };
+    if (subtitle) chapter.subtitle = subtitle;
+    normalized.push(chapter);
+  }
+
+  return normalized.sort((a, b) => a.month - b.month);
 }
 
 export function resolvePrivacySettings(

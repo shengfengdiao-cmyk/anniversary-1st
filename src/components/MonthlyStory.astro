@@ -1,0 +1,368 @@
+---
+import { resolveMonthlyChapters, type Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+import LoveLetter from './LoveLetter.astro';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const isEnglish = messages?.sections?.secretSurprise === 'Secret Surprise';
+const chapters = resolveMonthlyChapters(config);
+const surprise = config.secretSurprise;
+const blessing = surprise?.blessing;
+
+const hasLoveLetter =
+  config.loveLetter?.enabled !== false &&
+  Boolean(config.loveLetter?.paragraphs?.some((p) => p.trim().length > 0));
+
+function padMonth(month: number): string {
+  return String(month).padStart(2, '0');
+}
+
+function getSeason(month: number): string {
+  if (month <= 2) return 'early';
+  if (month <= 5) return 'spring';
+  if (month <= 8) return 'summer';
+  if (month <= 11) return 'autumn';
+  return 'winter';
+}
+
+interface LightboxPhotoEntry {
+  url: string;
+  type: 'image';
+  caption: string;
+  date: string;
+}
+
+const allMonthlyPhotos: LightboxPhotoEntry[] = [];
+
+const renderedChapters = chapters.map((chapter, chapterIndex) => {
+  const num = padMonth(chapter.month);
+  const id = `surprise-chapter-${num}`;
+  const pill = `${num} · ${chapter.monthLabel}`;
+  const season = getSeason(chapter.month);
+
+  const photos = chapter.photos.map((photo) => {
+    const globalIndex = allMonthlyPhotos.length;
+    const fullCaption = photo.caption
+      ? `${chapter.monthLabel} · ${chapter.title ? `${chapter.title} — ` : ''}${photo.caption}`
+      : chapter.title
+        ? `${chapter.monthLabel} · ${chapter.title}`
+        : chapter.monthLabel;
+
+    allMonthlyPhotos.push({
+      url: photo.url,
+      type: 'image',
+      caption: fullCaption,
+      date: `2026.${num}`,
+    });
+
+    return {
+      ...photo,
+      globalIndex,
+      alt: photo.caption || `${chapter.monthLabel} ${chapter.title}`.trim(),
+    };
+  });
+
+  return {
+    ...chapter,
+    num,
+    id,
+    pill,
+    season,
+    chapterIndex,
+    photos,
+  };
+});
+
+const finaleId = 'surprise-chapter-finale';
+const finalePill = isEnglish ? '💌 1st Anniversary' : '💌 一周年祝福';
+const openingRibbon = isEnglish
+  ? '2026 — 2027 · OUR YEAR IN MEMORIES'
+  : '2026 — 2027 · 我们的一年回忆绘本';
+
+const blessingBadge =
+  blessing?.badge?.trim() || '✦ 2026.01.01 — 2027.01.01 ✦';
+const blessingTitle =
+  blessing?.title?.trim() ||
+  (isEnglish ? 'Happy 1st Anniversary · To My Dearest' : '一周年快乐 · 致最爱的你');
+const blessingParagraphs = (blessing?.paragraphs ?? [])
+  .map((p) => p.trim())
+  .filter(Boolean);
+const blessingClosing =
+  blessing?.closing?.trim() ||
+  (isEnglish
+    ? 'Happy 1st Anniversary — here is to every season ahead with you ♥'
+    : '一周年快乐，往后的每一个春夏秋冬，都想继续牵着你的手走下去 ♥');
+
+const letterSectionHint = isEnglish
+  ? 'A Letter Sealed For You'
+  : '写给你的专属情书';
+const backToTopText = isEnglish ? '↑ Replay from January' : '↑ 回到一月重温';
+const backHomeText = isEnglish ? '← Return to Our Little World' : '← 返回恋爱小站';
+const storyPhotosPayload = {
+  photos: allMonthlyPhotos,
+};
+---
+
+<div class="monthly-story-flow" data-monthly-story>
+  {renderedChapters.map((chapter, idx) => {
+    const nextChapter = renderedChapters[idx + 1];
+    const nextTargetId = nextChapter ? nextChapter.id : finaleId;
+    const nextCueText = nextChapter
+      ? isEnglish
+        ? `Scroll down · ${nextChapter.monthEn || nextChapter.monthLabel}`
+        : `向下滑动 · ${nextChapter.monthLabel}`
+      : isEnglish
+        ? 'Keep scrolling · 1st Anniversary Blessing'
+        : '继续下滑 · 一周年祝福';
+
+    const photoLayoutClass =
+      chapter.photos.length <= 1
+        ? 'month-photos--single'
+        : chapter.photos.length === 2
+          ? 'month-photos--double'
+          : 'month-photos--multi';
+
+    return (
+      <section
+        class={`month-chapter ${idx === 0 ? 'is-inview' : ''}`}
+        id={chapter.id}
+        data-story-chapter
+        data-chapter-id={chapter.id}
+        data-chapter-pill={chapter.pill}
+        data-season={chapter.season}
+        aria-label={`${chapter.monthLabel} ${chapter.title}`.trim()}
+      >
+        <div class="month-chapter-inner">
+          {idx === 0 && (
+            <div class="story-opening-ribbon">
+              <span class="story-opening-star" aria-hidden="true">✦</span>
+              <span>{openingRibbon}</span>
+              <span class="story-opening-star" aria-hidden="true">✦</span>
+            </div>
+          )}
+
+          <header class="month-chapter-header">
+            <span class="month-watermark font-cursive" aria-hidden="true">
+              {chapter.num}
+            </span>
+            <div class="month-pill">
+              <span class="month-pill-zh">
+                {chapter.title ? chapter.monthLabel : chapter.num}
+              </span>
+              {chapter.monthEn && (
+                <>
+                  <span class="month-pill-dot" aria-hidden="true">·</span>
+                  <span class="month-pill-en">{chapter.monthEn}</span>
+                </>
+              )}
+            </div>
+            <h3 class="month-title font-hand">
+              {chapter.title || chapter.monthLabel}
+            </h3>
+            {chapter.subtitle && (
+              <p class="month-subtitle">{chapter.subtitle}</p>
+            )}
+          </header>
+
+          {chapter.photos.length > 0 && (
+            <div class={`month-photos ${photoLayoutClass}`}>
+              {chapter.photos.map((photo) => (
+                <button
+                  type="button"
+                  class="month-photo-card"
+                  data-story-photo-index={photo.globalIndex}
+                  aria-label={
+                    isEnglish
+                      ? `View photo: ${photo.alt}`
+                      : `查看大图：${photo.alt}`
+                  }
+                >
+                  <figure class="month-photo-figure">
+                    <div class="month-photo-media">
+                      <img
+                        class="month-photo-img"
+                        src={photo.url}
+                        alt={photo.alt}
+                        width={photo.width}
+                        height={photo.height}
+                        loading={idx < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                      <span class="month-photo-zoom" aria-hidden="true">
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        >
+                          <path d="M15 3h6v6" />
+                          <path d="M9 21H3v-6" />
+                          <path d="m21 3-7 7" />
+                          <path d="m3 21 7-7" />
+                        </svg>
+                      </span>
+                    </div>
+                    {photo.caption && (
+                      <figcaption class="month-photo-caption font-hand">
+                        {photo.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div class="month-chapter-footer">
+            <button
+              type="button"
+              class="month-scroll-cue"
+              data-story-scroll-to={nextTargetId}
+            >
+              <span>{nextCueText}</span>
+              <span class="month-scroll-arrow" aria-hidden="true">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 5v14" />
+                  <path d="m19 12-7 7-7-7" />
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  })}
+
+  <!-- Finale Chapter: 1st Anniversary Blessing & Interactive Love Letter -->
+  <section
+    class={`finale-chapter ${renderedChapters.length === 0 ? 'is-inview' : ''}`}
+    id={finaleId}
+    data-story-chapter
+    data-chapter-id={finaleId}
+    data-chapter-pill={finalePill}
+    aria-labelledby="surpriseFinaleHeading"
+  >
+    <div class="finale-chapter-inner">
+      <div class="finale-ornament" aria-hidden="true">✦ ♥ ✦</div>
+      <div class="finale-badge">{blessingBadge}</div>
+      <h3 class="finale-title font-hand" id="surpriseFinaleHeading">
+        {blessingTitle}
+      </h3>
+
+      {(blessingParagraphs.length > 0 || blessingClosing) && (
+        <div class="finale-blessing-card glass-gold">
+          {blessingParagraphs.length > 0 && (
+            <div class="finale-blessing-body">
+              {blessingParagraphs.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          )}
+          {blessingClosing && (
+            <p class="finale-blessing-closing font-hand">{blessingClosing}</p>
+          )}
+        </div>
+      )}
+
+      {hasLoveLetter && (
+        <div class="finale-letter-wrap" id="surpriseLoveLetterSection">
+          <div class="finale-letter-divider">
+            <span>{letterSectionHint}</span>
+          </div>
+          <LoveLetter config={config} messages={messages} />
+        </div>
+      )}
+
+      <footer class="finale-actions">
+        {renderedChapters.length > 0 && (
+          <button
+            type="button"
+            class="finale-top-btn"
+            data-story-back-top
+          >
+            {backToTopText}
+          </button>
+        )}
+        <button
+          type="button"
+          class="surprise-return-btn"
+          data-surprise-close
+        >
+          {backHomeText}
+        </button>
+      </footer>
+    </div>
+  </section>
+</div>
+
+<script
+  id="monthly-story-photos-payload"
+  type="application/json"
+  set:html={JSON.stringify(storyPhotosPayload)}
+></script>
+<script>
+  import { readJsonPayload } from '../utils';
+
+  interface LightboxPhotoEntry {
+    url: string;
+    type?: 'image' | 'video';
+    caption?: string;
+    date?: string;
+    location?: string;
+  }
+
+  interface StoryPhotosPayload {
+    photos: LightboxPhotoEntry[];
+  }
+
+  type OpenLightboxFn = (
+    index?: number,
+    customItems?: Array<LightboxPhotoEntry | string>,
+  ) => void;
+
+  (function initMonthlyStoryLightbox() {
+    const storyRoot = document.querySelector<HTMLElement>('[data-monthly-story]');
+    if (!storyRoot || storyRoot.dataset.lightboxBound === '1') return;
+    storyRoot.dataset.lightboxBound = '1';
+
+    const { photos } = readJsonPayload<StoryPhotosPayload>(
+      'monthly-story-photos-payload',
+      { photos: [] },
+    );
+
+    storyRoot.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const card = target.closest<HTMLElement>('[data-story-photo-index]');
+      if (!card) return;
+
+      const idx = Number.parseInt(card.dataset.storyPhotoIndex || '0', 10);
+      const opener = (
+        window as Window & { __OPEN_MEDIA_LIGHTBOX__?: OpenLightboxFn }
+      ).__OPEN_MEDIA_LIGHTBOX__;
+      if (typeof opener === 'function' && Array.isArray(photos) && photos.length > 0) {
+        opener(Number.isFinite(idx) ? idx : 0, photos);
+      }
+    });
+  })();
+</script>

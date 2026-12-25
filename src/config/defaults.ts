@@ -40,6 +40,7 @@ export const DEFAULT_CONFIG: Config = {
   },
   secretMessage: '偷偷告诉你：每天都比昨天更喜欢你一点点 ♥',
   photos: [],
+  monthlyChapters: [],
   loveLetter: {
     enabled: true,
     title: '致最爱的你 · 一周年',
@@ -71,6 +72,15 @@ export const DEFAULT_CONFIG: Config = {
     modalIntro:
       '谢谢你把这一整年，都过成了我最喜欢的模样。慢慢翻看我们的足迹，再拆开写给你的那封信吧。',
     celebrateMessage: '一周年快乐！2026 到 2027，谢谢你一直在我身边 💕',
+    blessing: {
+      badge: '✦ 2026.01.01 — 2027.01.01 ✦',
+      title: '一周年快乐 · 致最爱的你',
+      paragraphs: [
+        '从一月的心动相遇，到十二月的温暖相守，这一整年的每一个月份，因为有你才变得闪闪发光。',
+        '谢谢你把平凡的三餐四季，都变成了我最想反复重温的珍藏。',
+      ],
+      closing: '一周年快乐，往后的每一个春夏秋冬，都想继续牵着你的手走下去 ♥',
+    },
   },
   footerText: 'Since 2026.01.01 · 我们的恋爱专属小站',
   googleAnalyticsId: '',

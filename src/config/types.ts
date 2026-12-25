@@ -28,6 +28,29 @@ export interface LoveLetterConfig {
   date?: string;
 }
 
+export interface MonthlyPhoto {
+  url: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface MonthlyChapter {
+  month: number;
+  monthLabel: string;
+  monthEn?: string;
+  title: string;
+  subtitle?: string;
+  photos: MonthlyPhoto[];
+}
+
+export interface SecretSurpriseBlessing {
+  badge?: string;
+  title?: string;
+  paragraphs?: string[];
+  closing?: string;
+}
+
 export interface SecretSurpriseConfig {
   enabled?: boolean;
   unlockAt: string;
@@ -44,6 +67,7 @@ export interface SecretSurpriseConfig {
   modalTitle?: string;
   modalIntro?: string;
   celebrateMessage?: string;
+  blessing?: SecretSurpriseBlessing;
 }
 
 export interface TimeMark {
@@ -155,6 +179,7 @@ export interface Config {
   music: MusicConfig;
   secretMessage: string;
   photos: Photo[];
+  monthlyChapters?: MonthlyChapter[];
   loveLetter?: LoveLetterConfig;
   secretSurprise?: SecretSurpriseConfig;
   footerText?: string;

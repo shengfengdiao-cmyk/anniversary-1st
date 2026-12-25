@@ -1,6 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { createJiti } from 'jiti';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '..');
 
 const jiti = createJiti(import.meta.url, { interopDefault: true });
 
@@ -14,6 +20,7 @@ const {
   DEFAULT_SECTION_ORDER,
   resolveTimers,
   resolveAnniversaries,
+  resolveMonthlyChapters,
   resolveSectionOrder,
   resolveSiteImage,
   withBase,
@@ -246,5 +253,49 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     assert.equal(isPreviewUnlocked('?preview=2027', '   '), false);
     assert.equal(isPreviewUnlocked('?preview=', ''), false);
     assert.equal(isPreviewUnlocked('?preview=2027', undefined), false);
+  });
+
+  it('monthlyChapters are chronologically ordered, prefix cleanly with withBase, and all /memories/*.webp files exist on disk', () => {
+    const rawChapters = CONFIG.monthlyChapters ?? [];
+    assert.equal(rawChapters.length, 11, `Expected 11 authentic chapters (Jan-Apr, Jun-Dec), got ${rawChapters.length}`);
+
+    const expectedMonths = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12];
+    assert.deepEqual(
+      rawChapters.map((c) => c.month),
+      expectedMonths,
+      'monthlyChapters must be strictly ordered chronologically (Jan -> Dec without fabricating May)',
+    );
+
+    const resolved = resolveMonthlyChapters(CONFIG, '/anniversary-1st');
+    assert.equal(resolved.length, expectedMonths.length);
+
+    let totalPhotos = 0;
+    for (let i = 0; i < resolved.length; i++) {
+      const chapter = resolved[i];
+      if (i > 0) {
+        assert.ok(chapter.month > resolved[i - 1].month, 'Resolved chapters must stay strictly increasing');
+      }
+      assert.ok(chapter.photos.length > 0, `Chapter ${chapter.month} must have at least 1 photo`);
+
+      for (const photo of chapter.photos) {
+        totalPhotos += 1;
+        assert.ok(
+          photo.url.startsWith('/anniversary-1st/memories/') && photo.url.endsWith('.webp'),
+          `Resolved monthly photo URL must use /anniversary-1st/memories/*.webp: ${photo.url}`,
+        );
+        assert.ok(
+          !photo.url.includes('/anniversary-1st/anniversary-1st'),
+          `Double base prefix found in ${photo.url}`,
+        );
+        const relPath = stripBasePath(photo.url, '/anniversary-1st').replace(/^\/+/, '');
+        const diskPath = path.join(PROJECT_ROOT, 'public', relPath);
+        assert.ok(
+          fs.existsSync(diskPath) && fs.statSync(diskPath).isFile(),
+          `Missing memory asset on disk: ${diskPath}`,
+        );
+      }
+    }
+
+    assert.equal(totalPhotos, 16, `Expected 16 total unique monthly photos, got ${totalPhotos}`);
   });
 });
