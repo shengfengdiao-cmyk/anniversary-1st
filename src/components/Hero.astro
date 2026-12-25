@@ -1,12 +1,11 @@
 ---
-import { resolveMotto, withBase, type Config } from '../config';
+import { withBase, type Config } from '../config';
 
 interface Props {
   config: Config;
 }
 
 const { config } = Astro.props;
-const motto = resolveMotto(config);
 const boyAvatar = withBase(config.avatars?.boy?.trim() ?? '');
 const girlAvatar = withBase(config.avatars?.girl?.trim() ?? '');
 const hasAvatars = Boolean(boyAvatar || girlAvatar);
@@ -64,10 +63,4 @@ const badge = config.anniversaryBadge?.trim();
     <span class="hero-heart inline-block text-3xl sm:text-4xl md:text-5xl mx-1">♥</span>
     {config.girl}
   </h1>
-  <p
-    class="font-hand text-pink-200/60 text-lg sm:text-2xl mt-3 tracking-widest transition-opacity duration-500 max-w-xl px-2"
-    id="motto"
-  >
-    {motto}
-  </p>
 </section>

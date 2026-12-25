@@ -76,6 +76,14 @@ export interface TimeMark {
   date: string;
 }
 
+export interface DaysMatterConfig {
+  enabled?: boolean;
+  title: string;
+  startDate: string;
+  backgroundImage?: string;
+  footerLabel?: string;
+}
+
 export interface AnniversaryEasterEggTemplates {
   normal?: string;
   soon?: string;
@@ -120,6 +128,7 @@ export type SectionKey =
   | 'todaySummary'
   | 'stats'
   | 'timers'
+  | 'daysMatter'
   | 'timeline'
   | 'photoWall'
   | 'loveLetter'
@@ -198,6 +207,7 @@ export interface Config {
   statsShowVisitCount?: boolean;
   wishes?: WishItem[];
   timers?: TimeMark[];
+  daysMatter?: DaysMatterConfig;
   anniversaries?: AnniversaryMark[];
   includeDefaultAnniversaries?: boolean;
   anniversaryCountdownThreshold?: number;
@@ -211,6 +221,7 @@ export interface Config {
     stats?: boolean;
     timeline?: boolean;
     timers?: boolean;
+    daysMatter?: boolean;
     photoWall?: boolean;
     loveLetter?: boolean;
     secretSurprise?: boolean;

@@ -1,6 +1,7 @@
 import type {
   AnniversaryMark,
   Config,
+  DaysMatterConfig,
   MonthlyChapter,
   MonthlyPhoto,
   MusicConfig,
@@ -214,6 +215,7 @@ export function resolveIosStartupImages(
 
 export const DEFAULT_SECTION_ORDER: SectionKey[] = [
   'timers',
+  'daysMatter',
   'photoWall',
   'secretSurprise',
 ];
@@ -222,6 +224,7 @@ const ALL_SECTION_KEYS: SectionKey[] = [
   'todaySummary',
   'stats',
   'timers',
+  'daysMatter',
   'timeline',
   'photoWall',
   'loveLetter',
@@ -377,6 +380,39 @@ export function resolveMonthlyChapters(
   }
 
   return normalized.sort((a, b) => a.month - b.month);
+}
+
+export interface ResolvedDaysMatterConfig {
+  enabled: boolean;
+  title: string;
+  startDate: string;
+  backgroundImage: string;
+  footerLabel: string;
+}
+
+export function resolveDaysMatter(
+  config: Pick<Config, 'daysMatter'>,
+  baseUrl?: string,
+): ResolvedDaysMatterConfig | null {
+  const raw: DaysMatterConfig | undefined = config.daysMatter;
+  if (!raw || raw.enabled === false) return null;
+  const startDate = typeof raw.startDate === 'string' ? raw.startDate.trim() : '';
+  if (!startDate) return null;
+
+  const title = typeof raw.title === 'string' && raw.title.trim() ? raw.title.trim() : '得偿所愿已经';
+  const backgroundImage = raw.backgroundImage ? withBase(raw.backgroundImage, baseUrl) : '';
+  const footerLabel =
+    typeof raw.footerLabel === 'string' && raw.footerLabel.trim()
+      ? raw.footerLabel.trim()
+      : '得偿所愿 · 好事发生';
+
+  return {
+    enabled: true,
+    title,
+    startDate,
+    backgroundImage,
+    footerLabel,
+  };
 }
 
 export function resolvePrivacySettings(

@@ -15,10 +15,12 @@ const defaults = await jiti.import('../src/config/defaults.ts');
 const configEntry = await jiti.import('../src/config.ts');
 const anniversaryLogic = await jiti.import('../src/scripts/anniversary/logic.ts');
 const surpriseLogic = await jiti.import('../src/scripts/surprise/logic.ts');
+const daysMatterLogic = await jiti.import('../src/scripts/daysMatter/logic.ts');
 
 const {
   DEFAULT_SECTION_ORDER,
   resolveTimers,
+  resolveDaysMatter,
   resolveAnniversaries,
   resolveMonthlyChapters,
   resolveSectionOrder,
@@ -30,6 +32,7 @@ const { DEFAULT_CONFIG } = defaults;
 const { CONFIG } = configEntry;
 const { getAnniversaryInfo, formatDisplayLabel, renderAnniversaryText } = anniversaryLogic;
 const { getSurpriseCountdown, isPreviewUnlocked, formatLockedToast } = surpriseLogic;
+const { diffYearMonthDay } = daysMatterLogic;
 
 describe('1st Anniversary custom configuration & resolvers', () => {
   it('resolveTimers emits no marriage items when marriageDate is omitted', () => {
@@ -92,13 +95,58 @@ describe('1st Anniversary custom configuration & resolvers', () => {
   });
 
   it('resolveSectionOrder uses couple-space default order while preserving custom keys', () => {
-    const expectedOrder = ['timers', 'photoWall', 'secretSurprise'];
+    const expectedOrder = ['timers', 'daysMatter', 'photoWall', 'secretSurprise'];
     assert.deepEqual(DEFAULT_SECTION_ORDER, expectedOrder);
     assert.deepEqual(resolveSectionOrder({}), expectedOrder);
     assert.deepEqual(resolveSectionOrder(CONFIG), expectedOrder);
 
     const customOrder = resolveSectionOrder({ sectionOrder: ['timeline', 'photoWall', 'loveLetter'] });
-    assert.deepEqual(customOrder, ['timeline', 'photoWall', 'loveLetter', 'timers', 'secretSurprise']);
+    assert.deepEqual(customOrder, ['timeline', 'photoWall', 'loveLetter', 'timers', 'daysMatter', 'secretSurprise']);
+  });
+
+  it('diffYearMonthDay computes exact DaysMatter calendar years/months/days and Chinese weekday', () => {
+    // Exact match to user's DaysMatter screenshot on 2026-12-04
+    const dec04 = diffYearMonthDay('2021-10-06', new Date('2026-12-04T12:00:00+08:00'));
+    assert.equal(dec04.years, 5);
+    assert.equal(dec04.months, 1);
+    assert.equal(dec04.days, 28);
+    assert.equal(dec04.weekday, '星期三');
+    assert.equal(dec04.formattedStartDate, '2021-10-06');
+    assert.equal(dec04.totalDays, 1885);
+
+    // Exact match on 2026-12-25
+    const dec25 = diffYearMonthDay('2021-10-06', new Date('2026-12-25T12:00:00+08:00'));
+    assert.equal(dec25.years, 5);
+    assert.equal(dec25.months, 2);
+    assert.equal(dec25.days, 19);
+    assert.equal(dec25.weekday, '星期三');
+    assert.equal(dec25.totalDays, 1906);
+
+    // Exact anniversary day (2026-10-06 -> 5y 0m 0d)
+    const exactAnniv = diffYearMonthDay('2021-10-06', new Date('2026-10-06T12:00:00+08:00'));
+    assert.equal(exactAnniv.years, 5);
+    assert.equal(exactAnniv.months, 0);
+    assert.equal(exactAnniv.days, 0);
+
+    // Month-end borrowing across leap February
+    const leapEdge = diffYearMonthDay('2024-01-31', new Date('2024-03-01T12:00:00+08:00'));
+    assert.equal(leapEdge.years, 0);
+    assert.equal(leapEdge.months, 1);
+    assert.equal(leapEdge.days, 1);
+
+    // Fixed UTC+8 offset works identically regardless of runner timezone
+    const midnightCst = diffYearMonthDay('2021-10-06', new Date('2026-12-25T00:05:00+08:00'), {
+      timeZoneOffsetMinutes: 480,
+    });
+    assert.equal(midnightCst.years, 5);
+    assert.equal(midnightCst.months, 2);
+    assert.equal(midnightCst.days, 19);
+
+    // resolveDaysMatter prefixes background image with base path
+    const resolvedDm = resolveDaysMatter(CONFIG, '/anniversary-1st');
+    assert.ok(resolvedDm, 'resolveDaysMatter should resolve configured DaysMatter card');
+    assert.equal(resolvedDm.startDate, '2021-10-06');
+    assert.equal(resolvedDm.backgroundImage, '/anniversary-1st/daysmatter-bg.webp');
   });
 
   it('resolveSiteImage handles leading video entries via poster or first image fallback', () => {
@@ -297,5 +345,21 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     }
 
     assert.equal(totalPhotos, 16, `Expected 16 total unique monthly photos, got ${totalPhotos}`);
+  });
+
+  it('homepage photos are captionless pure images on disk with zero video references and daysmatter-bg exists', () => {
+    const photos = CONFIG.photos ?? [];
+    assert.equal(photos.length, 8, `Expected 8 homepage gallery photos, got ${photos.length}`);
+    for (const p of photos) {
+      assert.equal(p.type, 'image');
+      assert.ok(!p.url.includes('/videos/'), `Unexpected video URL in photos: ${p.url}`);
+      assert.ok(!p.caption, `Homepage photo should not have caption: ${JSON.stringify(p)}`);
+      assert.ok(!p.date, `Homepage photo should not have date footer: ${JSON.stringify(p)}`);
+      const diskPath = path.join(PROJECT_ROOT, 'public', p.url.replace(/^\/+/, ''));
+      assert.ok(fs.existsSync(diskPath) && fs.statSync(diskPath).isFile(), `Missing photo on disk: ${diskPath}`);
+    }
+    const dmBgPath = path.join(PROJECT_ROOT, 'public', 'daysmatter-bg.webp');
+    assert.ok(fs.existsSync(dmBgPath) && fs.statSync(dmBgPath).isFile(), `Missing daysmatter-bg.webp: ${dmBgPath}`);
+    assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'public', 'videos')), false, 'public/videos should be deleted');
   });
 });

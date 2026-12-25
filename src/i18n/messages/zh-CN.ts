@@ -8,6 +8,7 @@ export const MESSAGES_ZH_CN: LocaleMessages = {
   sections: {
     todaySummary: '今日摘要',
     timers: '时光印记',
+    daysMatter: '特别纪念',
     timeline: '这一年的足迹',
     photoWall: '我们的甜蜜瞬间',
     loveLetter: '一周年专属情书',

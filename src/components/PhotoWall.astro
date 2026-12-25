@@ -45,11 +45,9 @@ const galleryPayload = {
       {photos.map((p, i) => {
         const isVideo = p.type === 'video';
         const thumbSrc = isVideo ? (p.poster || p.url) : p.url;
-        const metaText = [p.date, p.location].filter(Boolean).join(' · ');
-        const hasFooter = Boolean(p.caption || metaText);
         const buttonLabel = isVideo
-          ? `${p.caption || ui.preview}（视频）`
-          : (p.caption || `${ui.preview} ${i + 1}`);
+          ? `${ui.preview} ${i + 1}（视频）`
+          : `${ui.preview} ${i + 1}`;
         return (
           <button
             type="button"
@@ -75,7 +73,7 @@ const galleryPayload = {
                   <img
                     class="gallery-media-img gallery-media-img--video"
                     src={thumbSrc}
-                    alt={p.caption}
+                    alt=""
                     loading="lazy"
                     decoding="async"
                   />
@@ -93,18 +91,12 @@ const galleryPayload = {
                 <img
                   class="gallery-media-img"
                   src={p.url}
-                  alt={p.caption}
+                  alt={buttonLabel}
                   loading="lazy"
                   decoding="async"
                 />
               )}
             </div>
-            {hasFooter && (
-              <div class="gallery-footer">
-                {p.caption && <span class="gallery-caption">{p.caption}</span>}
-                {metaText && <span class="gallery-meta">{metaText}</span>}
-              </div>
-            )}
           </button>
         );
       })}

@@ -10,6 +10,7 @@ export interface LocaleMessages {
   sections: {
     todaySummary: string;
     timers: string;
+    daysMatter: string;
     timeline: string;
     photoWall: string;
     loveLetter: string;

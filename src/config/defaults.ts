@@ -93,6 +93,13 @@ export const DEFAULT_CONFIG: Config = {
   stats: [],
   wishes: [],
   timers: [{ label: '相恋时光', icon: '💕', date: LOVE_DATE }],
+  daysMatter: {
+    enabled: true,
+    title: '得偿所愿已经',
+    startDate: '2021-10-06',
+    backgroundImage: '/daysmatter-bg.webp',
+    footerLabel: '得偿所愿 · 好事发生',
+  },
   includeDefaultAnniversaries: false,
   anniversaries: [
     {
@@ -110,11 +117,12 @@ export const DEFAULT_CONFIG: Config = {
   anniversarySortOrder: 'asc',
   loadingLabel: '正在进入我们的专属小站...',
   defaultTheme: 'light',
-  sectionOrder: ['timers', 'photoWall', 'secretSurprise'],
+  sectionOrder: ['timers', 'daysMatter', 'photoWall', 'secretSurprise'],
   sections: {
     todaySummary: false,
     stats: false,
     timers: true,
+    daysMatter: true,
     timeline: false,
     photoWall: true,
     loveLetter: false,

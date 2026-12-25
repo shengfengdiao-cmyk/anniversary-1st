@@ -1,0 +1,157 @@
+---
+import { resolveDaysMatter, type Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+import { diffYearMonthDay } from '../scripts/daysMatter/logic';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const daysMatter = resolveDaysMatter(config);
+const isEnglish = messages?.sections?.daysMatter === 'Days Matter';
+
+const initialDiff = daysMatter
+  ? diffYearMonthDay(daysMatter.startDate, new Date(), { timeZoneOffsetMinutes: 480 })
+  : null;
+
+const monthBadgeLabel = isEnglish
+  ? ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][
+      Math.max(0, Math.min(11, Number(initialDiff?.monthNumber ?? 1) - 1))
+    ]
+  : `${Number(initialDiff?.monthNumber ?? 1)}月`;
+
+const payload = daysMatter
+  ? {
+      startDate: daysMatter.startDate,
+      isEnglish,
+    }
+  : null;
+---
+
+{daysMatter && initialDiff && (
+  <div class="daysmatter-wrap reveal-scale" data-daysmatter-root>
+    <article
+      class="daysmatter-card"
+      data-daysmatter-card
+      data-start-date={daysMatter.startDate}
+      aria-label={`${daysMatter.title} ${initialDiff.years}年${initialDiff.months}个月${initialDiff.days}天`}
+    >
+      <header class="daysmatter-header">
+        <span class="daysmatter-brand">DaysMatter</span>
+        <span class="daysmatter-brand-sep" aria-hidden="true">·</span>
+        <span class="daysmatter-brand-sub">{isEnglish ? 'Countdown' : '倒数日'}</span>
+      </header>
+
+      <div class="daysmatter-stage">
+        {daysMatter.backgroundImage && (
+          <img
+            class="daysmatter-bg"
+            src={daysMatter.backgroundImage}
+            alt={daysMatter.footerLabel || daysMatter.title}
+            loading="eager"
+            decoding="async"
+          />
+        )}
+        <div class="daysmatter-scrim" aria-hidden="true"></div>
+
+        <div class="daysmatter-overlay">
+          <p class="daysmatter-eyebrow">{daysMatter.title}</p>
+
+          <div class="daysmatter-center">
+            <div class="daysmatter-counter" role="timer" aria-live="polite">
+              <span class="daysmatter-seg">
+                <span class="daysmatter-num" data-dm-years>{initialDiff.years}</span>
+                <span class="daysmatter-unit">{isEnglish ? 'y' : '年'}</span>
+              </span>
+              <span class="daysmatter-seg">
+                <span class="daysmatter-num" data-dm-months>{initialDiff.months}</span>
+                <span class="daysmatter-unit">{isEnglish ? 'm' : '个月'}</span>
+              </span>
+              <span class="daysmatter-seg">
+                <span class="daysmatter-num" data-dm-days>{initialDiff.days}</span>
+                <span class="daysmatter-unit">{isEnglish ? 'd' : '天'}</span>
+              </span>
+            </div>
+
+            <div class="daysmatter-total-pill">
+              {isEnglish ? (
+                <>
+                  <strong data-dm-total-days>{initialDiff.totalDays.toLocaleString('en-US')}</strong> days together
+                </>
+              ) : (
+                <>
+                  已相伴 <strong data-dm-total-days>{initialDiff.totalDays.toLocaleString('en-US')}</strong> 天
+                </>
+              )}
+            </div>
+          </div>
+
+          <p class="daysmatter-start">
+            {isEnglish ? 'Since ' : '起始日：'}
+            <span data-dm-start-date>{initialDiff.formattedStartDate}</span>{' '}
+            <span data-dm-weekday>{isEnglish ? initialDiff.weekdayEn : initialDiff.weekday}</span>
+          </p>
+        </div>
+      </div>
+
+      <footer class="daysmatter-footer">
+        <span class="daysmatter-cal-badge" aria-hidden="true">
+          <span class="daysmatter-cal-top">{monthBadgeLabel}</span>
+          <span class="daysmatter-cal-day">{initialDiff.dayNumber}</span>
+        </span>
+        <span class="daysmatter-footer-label">{daysMatter.footerLabel}</span>
+      </footer>
+    </article>
+  </div>
+)}
+
+{payload && (
+  <script id="days-matter-payload" type="application/json" set:html={JSON.stringify(payload)}></script>
+)}
+<script>
+  import { diffYearMonthDay } from '../scripts/daysMatter/logic';
+  import { readJsonPayload } from '../utils';
+
+  interface DaysMatterPayload {
+    startDate: string;
+    isEnglish: boolean;
+  }
+
+  (function initDaysMatterCard() {
+    const card = document.querySelector<HTMLElement>('[data-daysmatter-card]');
+    if (!card || card.dataset.bound === '1') return;
+    card.dataset.bound = '1';
+
+    const payload = readJsonPayload<DaysMatterPayload>('days-matter-payload', {
+      startDate: card.dataset.startDate || '',
+      isEnglish: false,
+    });
+    const startDate = payload.startDate || card.dataset.startDate || '';
+    if (!startDate) return;
+
+    const yearsEl = card.querySelector<HTMLElement>('[data-dm-years]');
+    const monthsEl = card.querySelector<HTMLElement>('[data-dm-months]');
+    const daysEl = card.querySelector<HTMLElement>('[data-dm-days]');
+    const totalEl = card.querySelector<HTMLElement>('[data-dm-total-days]');
+    const startDateEl = card.querySelector<HTMLElement>('[data-dm-start-date]');
+    const weekdayEl = card.querySelector<HTMLElement>('[data-dm-weekday]');
+
+    const render = () => {
+      const diff = diffYearMonthDay(startDate, new Date());
+      if (yearsEl) yearsEl.textContent = String(diff.years);
+      if (monthsEl) monthsEl.textContent = String(diff.months);
+      if (daysEl) daysEl.textContent = String(diff.days);
+      if (totalEl) totalEl.textContent = diff.totalDays.toLocaleString('en-US');
+      if (startDateEl) startDateEl.textContent = diff.formattedStartDate;
+      if (weekdayEl) weekdayEl.textContent = payload.isEnglish ? diff.weekdayEn : diff.weekday;
+    };
+
+    render();
+    window.setInterval(render, 60_000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) render();
+    });
+  })();
+</script>

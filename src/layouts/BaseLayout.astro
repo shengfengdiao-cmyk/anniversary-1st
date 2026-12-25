@@ -36,7 +36,11 @@ const seoKeywordsTemplate = messages?.seo?.keywordsTemplate || '情侣纪念日,
 const keywords = seoKeywordsTemplate
   .replace('{boy}', config.boy)
   .replace('{girl}', config.girl)
-  .replace('{motto}', motto);
+  .replace('{motto}', motto)
+  .split(',')
+  .map((item) => item.trim())
+  .filter(Boolean)
+  .join(',');
 
 const seoDescriptionTemplate = messages?.seo?.descriptionTemplate || '{boy} 与 {girl} 的专属爱页面 · {motto}';
 const description = config.seoDescription || seoDescriptionTemplate
@@ -85,7 +89,7 @@ const jsonLd = {
   mainEntity: {
     '@type': 'Person',
     name: `${config.boy} & ${config.girl}`,
-    description: motto,
+    description: motto || description,
   },
 };
 

@@ -7,14 +7,8 @@
     "boy": "/avatars/boy.webp",
     "girl": "/avatars/girl.webp"
   },
-  "motto": "把日常的喜欢，悄悄攒成很长很长的以后",
-  "quotes": [
-    "把日常的喜欢，悄悄攒成很长很长的以后",
-    "平淡日子里，你是最温柔的惊喜",
-    "春风十里，不如和你在一起的每一天",
-    "斯人若彩虹，遇上方知有",
-    "和你在一起的每个日常，都值得悄悄珍藏"
-  ],
+  "motto": "",
+  "quotes": [],
   "milestones": [
     {
       "date": "2026-01-01",
@@ -59,53 +53,41 @@
         "/photos/02.webp",
         "/photos/03.webp"
       ],
-      "story": "转眼又到了冬天，倒数着即将到来的 2027 年元旦。翻看这一年的照片和视频，越发确定——谢谢你一直在我身边。"
+      "story": "转眼又到了冬天，倒数着即将到来的 2027 年元旦。翻看这一年的照片，越发确定——谢谢你一直在我身边。"
     }
   ],
   "photos": [
     {
       "url": "/photos/01.webp",
-      "type": "image",
-      "caption": "调皮可爱的你，连做鬼脸都让人心动",
-      "date": "2026"
+      "type": "image"
     },
     {
       "url": "/photos/02.webp",
-      "type": "image",
-      "caption": "靠在一起的日常，是今年最喜欢的画面",
-      "date": "2026"
+      "type": "image"
     },
     {
       "url": "/photos/03.webp",
-      "type": "image",
-      "caption": "夜色温柔，把偏爱悄悄印在脸颊上",
-      "date": "2026"
+      "type": "image"
     },
     {
       "url": "/photos/04.webp",
-      "type": "image",
-      "caption": "一屋两人，三餐四季，和你吃每顿饭都开心",
-      "date": "2026"
+      "type": "image"
     },
     {
       "url": "/photos/05.webp",
-      "type": "image",
-      "caption": "得偿所愿 · 好事发生",
-      "date": "2021-10-06"
+      "type": "image"
     },
     {
-      "url": "/videos/01.mp4",
-      "type": "video",
-      "poster": "/videos/01-poster.webp",
-      "caption": "动态回忆 · 瞬间一",
-      "date": "2026"
+      "url": "/photos/06.webp",
+      "type": "image"
     },
     {
-      "url": "/videos/02.mp4",
-      "type": "video",
-      "poster": "/videos/02-poster.webp",
-      "caption": "动态回忆 · 瞬间二",
-      "date": "2026"
+      "url": "/photos/07.webp",
+      "type": "image"
+    },
+    {
+      "url": "/photos/08.webp",
+      "type": "image"
     }
   ],
   "monthlyChapters": [
@@ -154,8 +136,8 @@
       "photos": [
         {
           "url": "/memories/m03-1.webp",
-          "width": 245,
-          "height": 532
+          "width": 490,
+          "height": 708
         },
         {
           "url": "/memories/m03-2.webp",
@@ -218,8 +200,8 @@
       "photos": [
         {
           "url": "/memories/m08-1.webp",
-          "width": 1200,
-          "height": 1600
+          "width": 990,
+          "height": 1130
         },
         {
           "url": "/memories/m08-2.webp",
@@ -314,12 +296,7 @@
     "celebrateMessage": "一周年快乐！2026 到 2027，谢谢你一直在我身边 💕",
     "blessing": {
       "badge": "✦ 2026.01.01 — 2027.01.01 ✦",
-      "title": "一周年快乐 · 致最爱的你",
-      "paragraphs": [
-        "从一月第一次见面的心跳，到二月广州、四月珠海、六月顺德的每一次并肩同行；从被弄丢的玩偶、给我买的拖鞋、戴在手腕上有专属壁纸的手表，到小猪水杯和十二月甜甜的生日蛋糕——翻完这一页页，才发现原来我们一起攒下了这么多闪闪发光的瞬间。",
-        "谢谢你把这一整年的春夏秋冬，都过成了我最偏爱的模样。那些藏在日常里的小偏爱、小搞怪和每一句温柔的回应，我都悄悄记在了心里。"
-      ],
-      "closing": "一周年快乐，我的女孩。新的一年，还想牵着你的手，续写属于我们的下一本年册 ♥"
+      "title": "一周年快乐 · 致最爱的你"
     }
   },
   "timers": [
@@ -329,6 +306,13 @@
       "date": "2026-01-01"
     }
   ],
+  "daysMatter": {
+    "enabled": true,
+    "title": "得偿所愿已经",
+    "startDate": "2021-10-06",
+    "backgroundImage": "/daysmatter-bg.webp",
+    "footerLabel": "得偿所愿 · 好事发生"
+  },
   "anniversaries": [
     {
       "label": "相恋纪念日",
@@ -352,6 +336,7 @@
   "defaultTheme": "light",
   "sectionOrder": [
     "timers",
+    "daysMatter",
     "photoWall",
     "secretSurprise"
   ],
@@ -359,6 +344,7 @@
     "todaySummary": false,
     "stats": false,
     "timers": true,
+    "daysMatter": true,
     "timeline": false,
     "photoWall": true,
     "loveLetter": false,

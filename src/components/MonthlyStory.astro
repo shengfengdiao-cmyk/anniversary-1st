@@ -79,7 +79,7 @@ const renderedChapters = chapters.map((chapter, chapterIndex) => {
 });
 
 const finaleId = 'surprise-chapter-finale';
-const finalePill = isEnglish ? '💌 1st Anniversary' : '💌 一周年祝福';
+const finalePill = isEnglish ? '💌 1st Anniversary' : '💌 一周年情书';
 const openingRibbon = isEnglish
   ? '2026 — 2027 · OUR YEAR IN MEMORIES'
   : '2026 — 2027 · 我们的一年回忆绘本';
@@ -89,14 +89,6 @@ const blessingBadge =
 const blessingTitle =
   blessing?.title?.trim() ||
   (isEnglish ? 'Happy 1st Anniversary · To My Dearest' : '一周年快乐 · 致最爱的你');
-const blessingParagraphs = (blessing?.paragraphs ?? [])
-  .map((p) => p.trim())
-  .filter(Boolean);
-const blessingClosing =
-  blessing?.closing?.trim() ||
-  (isEnglish
-    ? 'Happy 1st Anniversary — here is to every season ahead with you ♥'
-    : '一周年快乐，往后的每一个春夏秋冬，都想继续牵着你的手走下去 ♥');
 
 const letterSectionHint = isEnglish
   ? 'A Letter Sealed For You'
@@ -117,8 +109,8 @@ const storyPhotosPayload = {
         ? `Scroll down · ${nextChapter.monthEn || nextChapter.monthLabel}`
         : `向下滑动 · ${nextChapter.monthLabel}`
       : isEnglish
-        ? 'Keep scrolling · 1st Anniversary Blessing'
-        : '继续下滑 · 一周年祝福';
+        ? 'Keep scrolling · Open Love Letter'
+        : '继续下滑 · 拆开一周年情书';
 
     const photoLayoutClass =
       chapter.photos.length <= 1
@@ -253,7 +245,7 @@ const storyPhotosPayload = {
     );
   })}
 
-  <!-- Finale Chapter: 1st Anniversary Blessing & Interactive Love Letter -->
+  <!-- Finale Chapter: 1st Anniversary & Interactive Love Letter -->
   <section
     class={`finale-chapter ${renderedChapters.length === 0 ? 'is-inview' : ''}`}
     id={finaleId}
@@ -268,21 +260,6 @@ const storyPhotosPayload = {
       <h3 class="finale-title font-hand" id="surpriseFinaleHeading">
         {blessingTitle}
       </h3>
-
-      {(blessingParagraphs.length > 0 || blessingClosing) && (
-        <div class="finale-blessing-card glass-gold">
-          {blessingParagraphs.length > 0 && (
-            <div class="finale-blessing-body">
-              {blessingParagraphs.map((paragraph) => (
-                <p>{paragraph}</p>
-              ))}
-            </div>
-          )}
-          {blessingClosing && (
-            <p class="finale-blessing-closing font-hand">{blessingClosing}</p>
-          )}
-        </div>
-      )}
 
       {hasLoveLetter && (
         <div class="finale-letter-wrap" id="surpriseLoveLetterSection">

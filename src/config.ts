@@ -24,6 +24,7 @@ export type {
   AnniversaryMark,
   Config,
   ConfigPatch,
+  DaysMatterConfig,
   LoveLetterConfig,
   Milestone,
   MonthlyChapter,
@@ -49,6 +50,7 @@ export type {
 export {
   DEFAULT_SECTION_ORDER,
   resolveAnniversaries,
+  resolveDaysMatter,
   resolveIosStartupImages,
   resolveMonthlyChapters,
   resolveMotto,

@@ -8,6 +8,7 @@ import TodaySummary from '../components/TodaySummary.astro';
 import Stats from '../components/Stats.astro';
 import Timeline from '../components/Timeline.astro';
 import Timers from '../components/Timers.astro';
+import DaysMatterCard from '../components/DaysMatterCard.astro';
 import WishList from '../components/WishList.astro';
 import Anniversary from '../components/Anniversary.astro';
 import Share from '../components/Share.astro';
@@ -19,7 +20,7 @@ import SecretSurprise from '../components/SecretSurprise.astro';
 import Footer from '../components/Footer.astro';
 import GoogleAnalytics from '../components/GoogleAnalytics.astro';
 import AppScript from '../components/AppScript.astro';
-import { CONFIG, resolveSectionOrder } from '../config';
+import { CONFIG, resolveDaysMatter, resolveSectionOrder } from '../config';
 import { getMessages, type LocaleCode } from '../i18n/utils';
 import { LOCALE_CODES, DEFAULT_LOCALE, isValidLocale } from '../i18n/locales';
 
@@ -38,6 +39,7 @@ const hasLoveLetter =
 const hasSecretSurprise =
   CONFIG.secretSurprise?.enabled !== false &&
   Boolean(CONFIG.secretSurprise?.unlockAt?.trim());
+const hasDaysMatter = Boolean(resolveDaysMatter(CONFIG));
 ---
 
 <BaseLayout
@@ -68,6 +70,13 @@ const hasSecretSurprise =
               <Timers config={CONFIG} messages={messages} />
             </section>
           );
+        case 'daysMatter':
+          return hasDaysMatter ? (
+            <section class="w-full max-w-xl sm:max-w-2xl lg:max-w-3xl flex flex-col items-center" id="daysMatterSection">
+              <h2 class="section-title reveal w-full">{messages.sections.daysMatter}</h2>
+              <DaysMatterCard config={CONFIG} messages={messages} />
+            </section>
+          ) : null;
         case 'timeline':
           return (
             <section class="w-full max-w-xl sm:max-w-2xl lg:max-w-3xl flex flex-col items-center">
