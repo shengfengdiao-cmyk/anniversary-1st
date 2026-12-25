@@ -28,7 +28,7 @@
       "date": "2026-05-20",
       "label": "三餐与四季",
       "icon": "🍜",
-      "photo": "/photos/04.webp",
+      "photo": "/memories/m06-1.webp",
       "story": "最幸福的事其实很简单，就是和你面对面坐着，分享同一桌热气腾腾的晚饭，把平凡的日子过出仪式感。"
     },
     {
@@ -70,15 +70,7 @@
       "type": "image"
     },
     {
-      "url": "/photos/04.webp",
-      "type": "image"
-    },
-    {
       "url": "/photos/05.webp",
-      "type": "image"
-    },
-    {
-      "url": "/photos/06.webp",
       "type": "image"
     },
     {
@@ -157,11 +149,6 @@
           "url": "/memories/m04-1.webp",
           "width": 432,
           "height": 576
-        },
-        {
-          "url": "/memories/m04-2.webp",
-          "width": 437,
-          "height": 582
         }
       ]
     },
@@ -293,7 +280,7 @@
     "modalBadge": "OUR 1ST ANNIVERSARY · 2026.01.01 — 2027.01.01",
     "modalTitle": "致亲爱的女孩 · 一周年快乐",
     "modalIntro": "从一月到十二月，慢慢向下滑动重温我们这一年的每一页，再拆开写给你的那封专属情书吧。",
-    "celebrateMessage": "一周年快乐！2026 到 2027，谢谢你一直在我身边 💕",
+    "celebrateMessage": "从2026到2027",
     "blessing": {
       "badge": "✦ 2026.01.01 — 2027.01.01 ✦",
       "title": "一周年快乐 · 致最爱的你"

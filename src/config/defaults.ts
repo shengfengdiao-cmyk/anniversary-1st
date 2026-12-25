@@ -71,7 +71,7 @@ export const DEFAULT_CONFIG: Config = {
     modalTitle: '致亲爱的你 · 一周年快乐',
     modalIntro:
       '谢谢你把这一整年，都过成了我最喜欢的模样。慢慢翻看我们的足迹，再拆开写给你的那封信吧。',
-    celebrateMessage: '一周年快乐！2026 到 2027，谢谢你一直在我身边 💕',
+    celebrateMessage: '从2026到2027',
     blessing: {
       badge: '✦ 2026.01.01 — 2027.01.01 ✦',
       title: '一周年快乐 · 致最爱的你',

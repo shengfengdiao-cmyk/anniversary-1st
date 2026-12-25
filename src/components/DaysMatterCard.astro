@@ -16,12 +16,6 @@ const initialDiff = daysMatter
   ? diffYearMonthDay(daysMatter.startDate, new Date(), { timeZoneOffsetMinutes: 480 })
   : null;
 
-const monthBadgeLabel = isEnglish
-  ? ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][
-      Math.max(0, Math.min(11, Number(initialDiff?.monthNumber ?? 1) - 1))
-    ]
-  : `${Number(initialDiff?.monthNumber ?? 1)}月`;
-
 const payload = daysMatter
   ? {
       startDate: daysMatter.startDate,
@@ -33,15 +27,15 @@ const payload = daysMatter
 {daysMatter && initialDiff && (
   <div class="daysmatter-wrap reveal-scale" data-daysmatter-root>
     <article
-      class="daysmatter-card"
+      class="daysmatter-card glass"
       data-daysmatter-card
       data-start-date={daysMatter.startDate}
       aria-label={`${daysMatter.title} ${initialDiff.years}年${initialDiff.months}个月${initialDiff.days}天`}
     >
       <header class="daysmatter-header">
-        <span class="daysmatter-brand">DaysMatter</span>
-        <span class="daysmatter-brand-sep" aria-hidden="true">·</span>
-        <span class="daysmatter-brand-sub">{isEnglish ? 'Countdown' : '倒数日'}</span>
+        <span class="daysmatter-header-star" aria-hidden="true">✦</span>
+        <span class="daysmatter-header-title">{isEnglish ? 'SPECIAL MEMORY' : '特别纪念'}</span>
+        <span class="daysmatter-header-star" aria-hidden="true">✦</span>
       </header>
 
       <div class="daysmatter-stage">
@@ -75,6 +69,22 @@ const payload = daysMatter
               </span>
             </div>
 
+            <div class="daysmatter-live-time" aria-label={isEnglish ? 'Live clock' : '实时计时'}>
+              <span class="daysmatter-live-dot" aria-hidden="true"></span>
+              <span class="daysmatter-live-seg">
+                <span class="daysmatter-live-num" data-dm-hours>{initialDiff.hours}</span>
+                <span class="daysmatter-live-unit">{isEnglish ? 'h' : '时'}</span>
+              </span>
+              <span class="daysmatter-live-seg">
+                <span class="daysmatter-live-num" data-dm-minutes>{initialDiff.minutes}</span>
+                <span class="daysmatter-live-unit">{isEnglish ? 'm' : '分'}</span>
+              </span>
+              <span class="daysmatter-live-seg">
+                <span class="daysmatter-live-num" data-dm-seconds>{initialDiff.seconds}</span>
+                <span class="daysmatter-live-unit">{isEnglish ? 's' : '秒'}</span>
+              </span>
+            </div>
+
             <div class="daysmatter-total-pill">
               {isEnglish ? (
                 <>
@@ -97,11 +107,15 @@ const payload = daysMatter
       </div>
 
       <footer class="daysmatter-footer">
-        <span class="daysmatter-cal-badge" aria-hidden="true">
-          <span class="daysmatter-cal-top">{monthBadgeLabel}</span>
-          <span class="daysmatter-cal-day">{initialDiff.dayNumber}</span>
+        <span class="daysmatter-footer-pill">
+          <span class="daysmatter-footer-date">{initialDiff.monthNumber}.{initialDiff.dayNumber}</span>
+          {daysMatter.footerLabel && (
+            <>
+              <span class="daysmatter-footer-sep" aria-hidden="true">·</span>
+              <span class="daysmatter-footer-label">{daysMatter.footerLabel}</span>
+            </>
+          )}
         </span>
-        <span class="daysmatter-footer-label">{daysMatter.footerLabel}</span>
       </footer>
     </article>
   </div>
@@ -134,6 +148,9 @@ const payload = daysMatter
     const yearsEl = card.querySelector<HTMLElement>('[data-dm-years]');
     const monthsEl = card.querySelector<HTMLElement>('[data-dm-months]');
     const daysEl = card.querySelector<HTMLElement>('[data-dm-days]');
+    const hoursEl = card.querySelector<HTMLElement>('[data-dm-hours]');
+    const minutesEl = card.querySelector<HTMLElement>('[data-dm-minutes]');
+    const secondsEl = card.querySelector<HTMLElement>('[data-dm-seconds]');
     const totalEl = card.querySelector<HTMLElement>('[data-dm-total-days]');
     const startDateEl = card.querySelector<HTMLElement>('[data-dm-start-date]');
     const weekdayEl = card.querySelector<HTMLElement>('[data-dm-weekday]');
@@ -143,13 +160,24 @@ const payload = daysMatter
       if (yearsEl) yearsEl.textContent = String(diff.years);
       if (monthsEl) monthsEl.textContent = String(diff.months);
       if (daysEl) daysEl.textContent = String(diff.days);
+      if (hoursEl) hoursEl.textContent = diff.hours;
+      if (minutesEl) minutesEl.textContent = diff.minutes;
+      if (secondsEl) {
+        const changed = secondsEl.textContent !== diff.seconds;
+        secondsEl.textContent = diff.seconds;
+        if (changed) {
+          secondsEl.classList.remove('is-tick');
+          void secondsEl.offsetWidth;
+          secondsEl.classList.add('is-tick');
+        }
+      }
       if (totalEl) totalEl.textContent = diff.totalDays.toLocaleString('en-US');
       if (startDateEl) startDateEl.textContent = diff.formattedStartDate;
       if (weekdayEl) weekdayEl.textContent = payload.isEnglish ? diff.weekdayEn : diff.weekday;
     };
 
     render();
-    window.setInterval(render, 60_000);
+    window.setInterval(render, 1_000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) render();
     });

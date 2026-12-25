@@ -10,7 +10,7 @@ export const MESSAGES_ZH_CN: LocaleMessages = {
     timers: '时光印记',
     daysMatter: '特别纪念',
     timeline: '这一年的足迹',
-    photoWall: '我们的甜蜜瞬间',
+    photoWall: '甜蜜瞬间',
     loveLetter: '一周年专属情书',
     secretSurprise: '秘密惊喜',
     anniversary: '纪念日',

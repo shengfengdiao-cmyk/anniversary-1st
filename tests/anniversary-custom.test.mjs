@@ -16,6 +16,7 @@ const configEntry = await jiti.import('../src/config.ts');
 const anniversaryLogic = await jiti.import('../src/scripts/anniversary/logic.ts');
 const surpriseLogic = await jiti.import('../src/scripts/surprise/logic.ts');
 const daysMatterLogic = await jiti.import('../src/scripts/daysMatter/logic.ts');
+const zhMessagesEntry = await jiti.import('../src/i18n/messages/zh-CN.ts');
 
 const {
   DEFAULT_SECTION_ORDER,
@@ -33,6 +34,7 @@ const { CONFIG } = configEntry;
 const { getAnniversaryInfo, formatDisplayLabel, renderAnniversaryText } = anniversaryLogic;
 const { getSurpriseCountdown, isPreviewUnlocked, formatLockedToast } = surpriseLogic;
 const { diffYearMonthDay } = daysMatterLogic;
+const { MESSAGES_ZH_CN } = zhMessagesEntry;
 
 describe('1st Anniversary custom configuration & resolvers', () => {
   it('resolveTimers emits no marriage items when marriageDate is omitted', () => {
@@ -114,11 +116,16 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     assert.equal(dec04.formattedStartDate, '2021-10-06');
     assert.equal(dec04.totalDays, 1885);
 
-    // Exact match on 2026-12-25
-    const dec25 = diffYearMonthDay('2021-10-06', new Date('2026-12-25T12:00:00+08:00'));
+    // Exact match on 2026-12-25 with live HH/MM/SS clock
+    const dec25 = diffYearMonthDay('2021-10-06', new Date('2026-12-25T16:08:09+08:00'), {
+      timeZoneOffsetMinutes: 480,
+    });
     assert.equal(dec25.years, 5);
     assert.equal(dec25.months, 2);
     assert.equal(dec25.days, 19);
+    assert.equal(dec25.hours, '16');
+    assert.equal(dec25.minutes, '08');
+    assert.equal(dec25.seconds, '09');
     assert.equal(dec25.weekday, '星期三');
     assert.equal(dec25.totalDays, 1906);
 
@@ -344,12 +351,30 @@ describe('1st Anniversary custom configuration & resolvers', () => {
       }
     }
 
-    assert.equal(totalPhotos, 16, `Expected 16 total unique monthly photos, got ${totalPhotos}`);
+    assert.equal(totalPhotos, 15, `Expected 15 total unique monthly photos, got ${totalPhotos}`);
+    const aprChapter = resolved.find((c) => c.month === 4);
+    assert.ok(aprChapter, 'April Zhuhai chapter must exist');
+    assert.equal(aprChapter.photos.length, 1, 'April Zhuhai chapter should have exactly 1 photo (m04-1.webp)');
+    assert.equal(aprChapter.photos[0].url, '/anniversary-1st/memories/m04-1.webp');
+    assert.equal(
+      fs.existsSync(path.join(PROJECT_ROOT, 'public', 'memories', 'm04-2.webp')),
+      false,
+      'public/memories/m04-2.webp should be deleted',
+    );
+    assert.equal(
+      fs.existsSync(path.join(PROJECT_ROOT, 'public', 'memories', 'm06-1.webp')),
+      true,
+      'public/memories/m06-1.webp must remain intact',
+    );
   });
 
-  it('homepage photos are captionless pure images on disk with zero video references and daysmatter-bg exists', () => {
+  it('homepage photos are 6 captionless pure images on disk with stitched hands diptych, updated heading & celebration text', () => {
     const photos = CONFIG.photos ?? [];
-    assert.equal(photos.length, 8, `Expected 8 homepage gallery photos, got ${photos.length}`);
+    assert.equal(photos.length, 6, `Expected 6 homepage gallery photos, got ${photos.length}`);
+    assert.deepEqual(
+      photos.map((p) => p.url),
+      ['/photos/01.webp', '/photos/02.webp', '/photos/03.webp', '/photos/05.webp', '/photos/07.webp', '/photos/08.webp'],
+    );
     for (const p of photos) {
       assert.equal(p.type, 'image');
       assert.ok(!p.url.includes('/videos/'), `Unexpected video URL in photos: ${p.url}`);
@@ -358,8 +383,12 @@ describe('1st Anniversary custom configuration & resolvers', () => {
       const diskPath = path.join(PROJECT_ROOT, 'public', p.url.replace(/^\/+/, ''));
       assert.ok(fs.existsSync(diskPath) && fs.statSync(diskPath).isFile(), `Missing photo on disk: ${diskPath}`);
     }
+    assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'public', 'photos', '04.webp')), false, 'public/photos/04.webp should be deleted');
+    assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'public', 'photos', '06.webp')), false, 'public/photos/06.webp should be deleted');
     const dmBgPath = path.join(PROJECT_ROOT, 'public', 'daysmatter-bg.webp');
     assert.ok(fs.existsSync(dmBgPath) && fs.statSync(dmBgPath).isFile(), `Missing daysmatter-bg.webp: ${dmBgPath}`);
     assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'public', 'videos')), false, 'public/videos should be deleted');
+    assert.equal(MESSAGES_ZH_CN.sections.photoWall, '甜蜜瞬间');
+    assert.equal(CONFIG.secretSurprise?.celebrateMessage, '从2026到2027');
   });
 });

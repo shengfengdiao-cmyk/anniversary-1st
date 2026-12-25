@@ -472,7 +472,7 @@ html[data-theme='light'] .timer-total-days-num {
 }
 
 /* ═══════════════════════════════════════
-   DaysMatter — 倒数日实时卡片
+   DaysMatter — 柔雾磨砂玻璃玫瑰金特别纪念卡片
    ═══════════════════════════════════════ */
 .daysmatter-wrap {
   width: 100%;
@@ -483,97 +483,92 @@ html[data-theme='light'] .timer-total-days-num {
 .daysmatter-card {
   width: 100%;
   max-width: 440px;
-  padding: 14px 14px 15px;
+  padding: 15px 15px 16px;
   border-radius: 22px;
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 224, 186, 0.04) 0px,
-      rgba(255, 224, 186, 0.04) 2px,
-      transparent 2px,
-      transparent 10px
-    ),
-    linear-gradient(168deg, rgba(56, 38, 42, 0.92) 0%, rgba(36, 24, 34, 0.95) 100%);
-  border: 1px solid rgba(236, 186, 136, 0.28);
+  background: linear-gradient(
+    162deg,
+    rgba(46, 26, 48, 0.84) 0%,
+    rgba(32, 19, 38, 0.88) 100%
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 162, 192, 0.26);
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 236, 210, 0.14);
+    0 16px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 240, 246, 0.14);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
 }
 
 html[data-theme='light'] .daysmatter-card {
-  background:
-    repeating-linear-gradient(
-      90deg,
-      rgba(186, 140, 92, 0.055) 0px,
-      rgba(186, 140, 92, 0.055) 2px,
-      transparent 2px,
-      transparent 9px,
-      rgba(168, 122, 76, 0.04) 9px,
-      rgba(168, 122, 76, 0.04) 11px,
-      transparent 11px,
-      transparent 22px
-    ),
-    linear-gradient(168deg, #f8ecda 0%, #f1dec0 52%, #f5e6cf 100%);
-  border: 1px solid rgba(206, 162, 114, 0.38);
+  background: linear-gradient(
+    162deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 246, 250, 0.86) 54%,
+    rgba(255, 250, 246, 0.88) 100%
+  );
+  border: 1px solid rgba(236, 152, 180, 0.28);
   box-shadow:
-    0 18px 40px rgba(182, 126, 98, 0.17),
-    0 4px 14px rgba(214, 134, 164, 0.1),
-    inset 0 1px 0 rgba(255, 253, 248, 0.88);
+    0 14px 36px rgba(212, 134, 164, 0.14),
+    0 3px 10px rgba(212, 134, 164, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .daysmatter-card:hover {
   transform: translateY(-3px);
   box-shadow:
-    0 22px 46px rgba(182, 126, 98, 0.22),
-    0 6px 16px rgba(214, 134, 164, 0.14);
+    0 20px 44px rgba(212, 130, 162, 0.2),
+    0 6px 16px rgba(232, 148, 176, 0.12);
 }
 
 .daysmatter-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem;
-  padding: 2px 0 11px;
-  color: #f0cca0;
+  gap: 0.55rem;
+  padding: 2px 0 12px;
+  color: rgba(255, 214, 228, 0.92);
   line-height: 1.2;
 }
 
 html[data-theme='light'] .daysmatter-header {
-  color: #9e7139;
-  text-shadow: 0 1px 0 rgba(255, 251, 244, 0.72);
+  color: #b34069;
 }
 
-.daysmatter-brand {
-  font-size: 1.05rem;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+.daysmatter-header-star {
+  font-size: 0.68rem;
+  color: rgba(236, 166, 178, 0.9);
+  opacity: 0.85;
 }
 
-.daysmatter-brand-sep {
-  opacity: 0.55;
-  font-size: 0.9rem;
+html[data-theme='light'] .daysmatter-header-star {
+  color: #d48296;
 }
 
-.daysmatter-brand-sub {
+.daysmatter-header-title {
   font-size: 0.84rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  opacity: 0.9;
+  font-weight: 600;
+  letter-spacing: 0.2em;
 }
 
 .daysmatter-stage {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 10.5;
-  min-height: 232px;
-  border-radius: 14px;
+  aspect-ratio: 16 / 10.6;
+  min-height: 244px;
+  border-radius: 16px;
   overflow: hidden;
-  background: #241918;
-  border: 1px solid rgba(255, 248, 238, 0.45);
+  background: #1b1216;
+  border: 1px solid rgba(255, 212, 224, 0.28);
   box-shadow:
-    0 10px 24px rgba(62, 38, 22, 0.24),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    0 10px 26px rgba(58, 28, 42, 0.2),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme='light'] .daysmatter-stage {
+  border-color: rgba(240, 188, 206, 0.48);
+  box-shadow:
+    0 10px 26px rgba(154, 92, 118, 0.16),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
 .daysmatter-bg {
@@ -585,7 +580,7 @@ html[data-theme='light'] .daysmatter-header {
   object-position: center;
   display: block;
   transform: scale(1.01);
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .daysmatter-card:hover .daysmatter-bg {
@@ -595,12 +590,14 @@ html[data-theme='light'] .daysmatter-header {
 .daysmatter-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(18, 12, 14, 0.44) 0%,
-    rgba(18, 12, 14, 0.34) 48%,
-    rgba(18, 12, 14, 0.5) 100%
-  );
+  background:
+    radial-gradient(circle at 50% 48%, rgba(26, 15, 21, 0.18) 0%, rgba(20, 12, 17, 0.5) 100%),
+    linear-gradient(
+      180deg,
+      rgba(22, 13, 18, 0.38) 0%,
+      rgba(22, 13, 18, 0.22) 48%,
+      rgba(22, 13, 18, 0.46) 100%
+    );
   pointer-events: none;
 }
 
@@ -609,7 +606,7 @@ html[data-theme='light'] .daysmatter-header {
   z-index: 2;
   width: 100%;
   height: 100%;
-  min-height: 232px;
+  min-height: 244px;
   padding: 20px 14px 18px;
   display: flex;
   flex-direction: column;
@@ -620,18 +617,18 @@ html[data-theme='light'] .daysmatter-header {
 }
 
 .daysmatter-eyebrow {
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.96);
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.58);
+  letter-spacing: 0.12em;
+  color: rgba(255, 246, 249, 0.96);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 .daysmatter-center {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .daysmatter-counter {
@@ -662,24 +659,98 @@ html[data-theme='light'] .daysmatter-header {
 }
 
 .daysmatter-unit {
-  font-size: clamp(1.08rem, 4.1vw, 1.48rem);
+  font-size: clamp(1.06rem, 4vw, 1.44rem);
   font-weight: 400;
   line-height: 1.1;
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(255, 244, 248, 0.94);
+}
+
+.daysmatter-live-time {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.48rem;
+  padding: 0.18rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: rgba(255, 244, 247, 0.95);
+  background: rgba(255, 232, 240, 0.12);
+  border: 1px solid rgba(255, 214, 226, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+.daysmatter-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff9ab8;
+  box-shadow: 0 0 8px rgba(255, 154, 184, 0.85);
+  animation: daysmatterPulse 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes daysmatterPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.daysmatter-live-seg {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.12rem;
+}
+
+.daysmatter-live-num {
+  font-weight: 600;
+  color: #fff6f8;
+  display: inline-block;
+  min-width: 1.25em;
+  text-align: center;
+}
+
+.daysmatter-live-num.is-tick {
+  animation: daysmatterSecTick 0.26s ease-out;
+}
+
+@keyframes daysmatterSecTick {
+  0% {
+    transform: scale(1.12);
+    color: #ffdce8;
+  }
+  100% {
+    transform: scale(1);
+    color: #fff6f8;
+  }
+}
+
+.daysmatter-live-unit {
+  font-size: 0.68rem;
+  color: rgba(255, 228, 236, 0.8);
 }
 
 .daysmatter-total-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.2rem 0.75rem;
+  padding: 0.18rem 0.72rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 248, 244, 0.94);
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: rgba(255, 245, 248, 0.92);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 224, 234, 0.2);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -687,15 +758,15 @@ html[data-theme='light'] .daysmatter-header {
 
 .daysmatter-total-pill strong {
   font-weight: 600;
-  color: #ffe8c8;
+  color: #ffe3d8;
 }
 
 .daysmatter-start {
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 400;
   letter-spacing: 0.05em;
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 242, 246, 0.88);
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.58);
 }
 
@@ -703,82 +774,78 @@ html[data-theme='light'] .daysmatter-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding-top: 12px;
+  padding-top: 13px;
 }
 
-.daysmatter-cal-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  overflow: hidden;
+.daysmatter-footer-pill {
   display: inline-flex;
-  flex-direction: column;
-  background: #ffffff;
-  box-shadow:
-    0 2px 7px rgba(108, 72, 36, 0.22),
-    0 0 0 1px rgba(255, 255, 255, 0.7);
-  flex-shrink: 0;
-}
-
-.daysmatter-cal-top {
-  height: 10px;
-  display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #3ba0ee 0%, #2784d4 100%);
-  color: #ffffff;
-  font-size: 7px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.02em;
-}
-
-.daysmatter-cal-day {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #362a26;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
+  gap: 0.42rem;
+  padding: 0.36rem 1rem;
+  border-radius: 999px;
+  background: rgba(255, 162, 192, 0.12);
+  border: 1px solid rgba(255, 168, 198, 0.26);
+  color: rgba(255, 236, 243, 0.92);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
 
-.daysmatter-footer-label {
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: rgba(255, 238, 218, 0.94);
+html[data-theme='light'] .daysmatter-footer-pill {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 244, 248, 0.96) 0%,
+    rgba(255, 250, 245, 0.96) 100%
+  );
+  border: 1px solid rgba(235, 152, 180, 0.32);
+  color: #7c4d60;
+  box-shadow:
+    0 4px 12px rgba(214, 134, 164, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-html[data-theme='light'] .daysmatter-footer-label {
-  color: #7d562b;
-  text-shadow: 0 1px 0 rgba(255, 251, 244, 0.72);
+.daysmatter-footer-date {
+  font-weight: 700;
+  color: #ffb0ca;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme='light'] .daysmatter-footer-date {
+  color: #c84472;
+}
+
+.daysmatter-footer-sep {
+  opacity: 0.5;
+}
+
+.daysmatter-footer-label {
+  font-weight: 500;
+  letter-spacing: 0.07em;
 }
 
 @media (min-width: 640px) {
   .daysmatter-card {
-    padding: 16px 18px 16px;
+    padding: 17px 18px 17px;
     border-radius: 24px;
   }
 
   .daysmatter-stage,
   .daysmatter-overlay {
-    min-height: 260px;
+    min-height: 268px;
   }
 
   .daysmatter-overlay {
-    padding: 24px 20px 20px;
+    padding: 22px 20px 20px;
   }
 
   .daysmatter-eyebrow {
-    font-size: 1.18rem;
+    font-size: 1.14rem;
   }
 
   .daysmatter-start {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
   }
 }
 

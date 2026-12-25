@@ -2,6 +2,9 @@ export interface DaysMatterDiff {
   years: number;
   months: number;
   days: number;
+  hours: string;
+  minutes: string;
+  seconds: string;
   totalDays: number;
   weekday: string;
   weekdayEn: string;
@@ -51,10 +54,10 @@ function parseYmd(dateStr: string): { year: number; month: number; day: number }
   return { year, month, day };
 }
 
-function getDateParts(
+function getDateTimeParts(
   now: Date,
   timeZoneOffsetMinutes?: number,
-): { year: number; month: number; day: number } {
+): { year: number; month: number; day: number; hours: number; minutes: number; seconds: number } {
   const validNow = now instanceof Date && Number.isFinite(now.getTime()) ? now : new Date();
   if (typeof timeZoneOffsetMinutes === 'number' && Number.isFinite(timeZoneOffsetMinutes)) {
     const shifted = new Date(validNow.getTime() + timeZoneOffsetMinutes * 60_000);
@@ -62,12 +65,18 @@ function getDateParts(
       year: shifted.getUTCFullYear(),
       month: shifted.getUTCMonth() + 1,
       day: shifted.getUTCDate(),
+      hours: shifted.getUTCHours(),
+      minutes: shifted.getUTCMinutes(),
+      seconds: shifted.getUTCSeconds(),
     };
   }
   return {
     year: validNow.getFullYear(),
     month: validNow.getMonth() + 1,
     day: validNow.getDate(),
+    hours: validNow.getHours(),
+    minutes: validNow.getMinutes(),
+    seconds: validNow.getSeconds(),
   };
 }
 
@@ -94,6 +103,9 @@ export function diffYearMonthDay(
       years: 0,
       months: 0,
       days: 0,
+      hours: '00',
+      minutes: '00',
+      seconds: '00',
       totalDays: 0,
       weekday: '',
       weekdayEn: '',
@@ -112,7 +124,7 @@ export function diffYearMonthDay(
   const dayNumber = String(start.day).padStart(2, '0');
   const formattedStartDate = `${start.year}-${monthNumber}-${dayNumber}`;
 
-  const target = getDateParts(now, options?.timeZoneOffsetMinutes);
+  const target = getDateTimeParts(now, options?.timeZoneOffsetMinutes);
   const targetUtcMs = Date.UTC(target.year, target.month - 1, target.day);
 
   if (targetUtcMs < startUtcMs) {
@@ -120,6 +132,9 @@ export function diffYearMonthDay(
       years: 0,
       months: 0,
       days: 0,
+      hours: '00',
+      minutes: '00',
+      seconds: '00',
       totalDays: 0,
       weekday,
       weekdayEn,
@@ -154,6 +169,9 @@ export function diffYearMonthDay(
     years: Math.max(0, years),
     months: Math.max(0, months),
     days: Math.max(0, days),
+    hours: String(target.hours).padStart(2, '0'),
+    minutes: String(target.minutes).padStart(2, '0'),
+    seconds: String(target.seconds).padStart(2, '0'),
     totalDays,
     weekday,
     weekdayEn,
