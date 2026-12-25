@@ -1,0 +1,73 @@
+---
+import { resolveMotto, withBase, type Config } from '../config';
+
+interface Props {
+  config: Config;
+}
+
+const { config } = Astro.props;
+const motto = resolveMotto(config);
+const boyAvatar = withBase(config.avatars?.boy?.trim() ?? '');
+const girlAvatar = withBase(config.avatars?.girl?.trim() ?? '');
+const hasAvatars = Boolean(boyAvatar || girlAvatar);
+const badge = config.anniversaryBadge?.trim();
+---
+
+<section
+  class="hero-section text-center select-none reveal relative w-full max-w-xl sm:max-w-2xl flex flex-col items-center"
+  id="heroSection"
+>
+  {badge && (
+    <div class="hero-badge" aria-label={badge}>
+      <span class="hero-badge-dot" aria-hidden="true">✦</span>
+      <span>{badge}</span>
+      <span class="hero-badge-dot" aria-hidden="true">✦</span>
+    </div>
+  )}
+
+  {hasAvatars && (
+    <div class="hero-avatars">
+      {boyAvatar && (
+        <div class="hero-avatar-frame">
+          <img
+            src={boyAvatar}
+            alt={config.boy}
+            width="92"
+            height="92"
+            loading="eager"
+            decoding="async"
+            class="hero-avatar"
+          />
+        </div>
+      )}
+      {boyAvatar && girlAvatar && (
+        <span class="hero-avatar-heart" aria-hidden="true">♥</span>
+      )}
+      {girlAvatar && (
+        <div class="hero-avatar-frame">
+          <img
+            src={girlAvatar}
+            alt={config.girl}
+            width="92"
+            height="92"
+            loading="eager"
+            decoding="async"
+            class="hero-avatar"
+          />
+        </div>
+      )}
+    </div>
+  )}
+
+  <h1 class="hero-names font-cursive text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide leading-tight">
+    {config.boy}
+    <span class="hero-heart inline-block text-3xl sm:text-4xl md:text-5xl mx-1">♥</span>
+    {config.girl}
+  </h1>
+  <p
+    class="font-hand text-pink-200/60 text-lg sm:text-2xl mt-3 tracking-widest transition-opacity duration-500 max-w-xl px-2"
+    id="motto"
+  >
+    {motto}
+  </p>
+</section>

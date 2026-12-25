@@ -1,0 +1,477 @@
+---
+import { withBase, type Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+import { DEFAULT_MESSAGES } from '../i18n/utils';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const rawPhotos = config.photos ?? [];
+const defaultPhotoWallLabels = DEFAULT_MESSAGES.photoWall;
+const ui = {
+  title: messages?.photoWall?.title || defaultPhotoWallLabels.title,
+  close: messages?.photoWall?.close || defaultPhotoWallLabels.close,
+  prev: messages?.photoWall?.prev || defaultPhotoWallLabels.prev,
+  next: messages?.photoWall?.next || defaultPhotoWallLabels.next,
+  preview: messages?.photoWall?.preview || defaultPhotoWallLabels.preview,
+};
+
+const photos = rawPhotos.map((p) => {
+  const resolvedUrl = withBase(p.url);
+  const isVideo = p.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(resolvedUrl);
+  return {
+    url: resolvedUrl,
+    type: isVideo ? ('video' as const) : ('image' as const),
+    poster: p.poster ? withBase(p.poster) : '',
+    caption: p.caption || '',
+    date: p.date || '',
+    location: p.location || '',
+  };
+});
+
+const showPhotoWall = photos.length > 0;
+const galleryPayload = {
+  photos,
+  uiLabels: ui,
+};
+---
+
+{showPhotoWall && (
+  <div class="gallery-wrapper w-full" id="photoGallery">
+    <div class="gallery-grid" id="photoWallGrid" aria-label={ui.title}>
+      {photos.map((p, i) => {
+        const isVideo = p.type === 'video';
+        const thumbSrc = isVideo ? (p.poster || p.url) : p.url;
+        const metaText = [p.date, p.location].filter(Boolean).join(' · ');
+        const hasFooter = Boolean(p.caption || metaText);
+        const buttonLabel = isVideo
+          ? `${p.caption || ui.preview}（视频）`
+          : (p.caption || `${ui.preview} ${i + 1}`);
+        return (
+          <button
+            type="button"
+            class={`gallery-card glass reveal ${isVideo ? 'gallery-card--video' : 'gallery-card--image'}`}
+            style={`--i: ${i % 3}`}
+            data-index={i}
+            data-type={p.type}
+            aria-label={buttonLabel}
+          >
+            <div class={`gallery-media ${isVideo ? 'gallery-media--video' : ''}`}>
+              {isVideo ? (
+                <>
+                  {p.poster && (
+                    <img
+                      class="gallery-video-backdrop"
+                      src={p.poster}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <img
+                    class="gallery-media-img gallery-media-img--video"
+                    src={thumbSrc}
+                    alt={p.caption}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="gallery-play-btn" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                      <path d="M8.5 5.14v13.72a1 1 0 0 0 1.52.85l10.8-6.86a1 1 0 0 0 0-1.7L10.02 4.29a1 1 0 0 0-1.52.85z" />
+                    </svg>
+                  </span>
+                  <span class="gallery-video-badge" aria-hidden="true">
+                    <span class="gallery-video-dot"></span>
+                    视频
+                  </span>
+                </>
+              ) : (
+                <img
+                  class="gallery-media-img"
+                  src={p.url}
+                  alt={p.caption}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+            </div>
+            {hasFooter && (
+              <div class="gallery-footer">
+                {p.caption && <span class="gallery-caption">{p.caption}</span>}
+                {metaText && <span class="gallery-meta">{metaText}</span>}
+              </div>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  </div>
+)}
+
+<script id="photo-gallery-payload" type="application/json" set:html={JSON.stringify(galleryPayload)}></script>
+<script>
+  import { readJsonPayload } from '../utils';
+
+  interface LightboxMediaItem {
+    url: string;
+    caption?: string;
+    type?: 'image' | 'video';
+    poster?: string;
+    date?: string;
+    location?: string;
+  }
+
+  interface GalleryPayload {
+    photos: LightboxMediaItem[];
+    uiLabels: {
+      title: string;
+      close: string;
+      prev: string;
+      next: string;
+      preview: string;
+    };
+  }
+
+  type OpenLightboxFn = (
+    index?: number,
+    customItems?: Array<LightboxMediaItem | string>,
+  ) => void;
+
+  const { photos: defaultPhotos, uiLabels } = readJsonPayload<GalleryPayload>(
+    'photo-gallery-payload',
+    {
+      photos: [],
+      uiLabels: {
+        title: '照片墙',
+        close: '关闭',
+        prev: '上一张',
+        next: '下一张',
+        preview: '媒体预览',
+      },
+    },
+  );
+
+  function normalizeItem(raw: LightboxMediaItem | string): LightboxMediaItem {
+    if (typeof raw === 'string') {
+      const isVideo = /\.(mp4|webm|mov)(\?.*)?$/i.test(raw);
+      return { url: raw, type: isVideo ? 'video' : 'image' };
+    }
+    const url = typeof raw.url === 'string' ? raw.url.trim() : '';
+    const isVideo = raw.type === 'video' || /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
+    return {
+      url,
+      caption: raw.caption || '',
+      type: isVideo ? 'video' : 'image',
+      poster: raw.poster || '',
+      date: raw.date || '',
+      location: raw.location || '',
+    };
+  }
+
+  function createIconSvg(pathD: string, size = 14): SVGSVGElement {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', pathD);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  let activeCloseLightbox: ((immediate?: boolean) => void) | null = null;
+
+  const openLightbox: OpenLightboxFn = (index = 0, customItems) => {
+    const sourceItems = customItems && customItems.length > 0 ? customItems : defaultPhotos;
+    const items = sourceItems.map(normalizeItem).filter((item) => Boolean(item.url));
+    if (!items.length) return;
+
+    if (activeCloseLightbox) {
+      activeCloseLightbox(true);
+    }
+
+    let idx = ((index % items.length) + items.length) % items.length;
+    const hasMultiple = items.length > 1;
+
+    const lb = document.createElement('div');
+    lb.className = 'photo-lightbox';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', uiLabels.preview || '媒体预览');
+
+    // Top bar: slide counter + close button
+    const topbar = document.createElement('div');
+    topbar.className = 'photo-lightbox-topbar';
+
+    const counter = document.createElement('span');
+    counter.className = 'photo-lightbox-counter';
+    counter.setAttribute('aria-live', 'polite');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'photo-lightbox-close';
+    closeBtn.setAttribute('aria-label', uiLabels.close || '关闭');
+    closeBtn.appendChild(createIconSvg('M18 6 6 18M6 6l12 12', 20));
+
+    topbar.appendChild(counter);
+    topbar.appendChild(closeBtn);
+    lb.appendChild(topbar);
+
+    // Prev / Next controls
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'photo-lightbox-prev';
+    prevBtn.setAttribute('aria-label', uiLabels.prev || '上一张');
+    prevBtn.appendChild(createIconSvg('m15 18-6-6 6-6', 24));
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'photo-lightbox-next';
+    nextBtn.setAttribute('aria-label', uiLabels.next || '下一张');
+    nextBtn.appendChild(createIconSvg('m9 18 6-6-6-6', 24));
+
+    if (!hasMultiple) {
+      prevBtn.style.display = 'none';
+      nextBtn.style.display = 'none';
+    }
+
+    // Center content: media stage + bottom caption & tags
+    const content = document.createElement('div');
+    content.className = 'photo-lightbox-content';
+
+    const stage = document.createElement('div');
+    stage.className = 'photo-lightbox-stage';
+
+    const meta = document.createElement('div');
+    meta.className = 'photo-lightbox-meta';
+
+    const cap = document.createElement('p');
+    cap.className = 'photo-lightbox-caption';
+
+    const tags = document.createElement('div');
+    tags.className = 'photo-lightbox-tags';
+
+    meta.appendChild(cap);
+    meta.appendChild(tags);
+    content.appendChild(stage);
+    content.appendChild(meta);
+
+    lb.appendChild(prevBtn);
+    lb.appendChild(content);
+    lb.appendChild(nextBtn);
+
+    function cleanupMedia() {
+      const activeVideo = stage.querySelector('video');
+      if (activeVideo) {
+        try {
+          activeVideo.pause();
+          activeVideo.removeAttribute('src');
+          activeVideo.querySelectorAll('source').forEach((s) => s.remove());
+          activeVideo.load();
+        } catch {
+          // Ignore browser-specific video teardown errors
+        }
+      }
+      stage.innerHTML = '';
+    }
+
+    function renderSlide() {
+      cleanupMedia();
+      const item = items[idx];
+      if (!item) return;
+
+      counter.textContent = `${idx + 1} / ${items.length}`;
+
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.className = 'photo-lightbox-video';
+        video.controls = true;
+        video.playsInline = true;
+        video.preload = 'metadata';
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.setAttribute('x5-playsinline', '');
+        video.setAttribute('x5-video-player-type', 'h5-page');
+        if (item.poster) {
+          video.poster = item.poster;
+        }
+        const source = document.createElement('source');
+        source.src = item.url;
+        source.type = item.url.toLowerCase().includes('.webm') ? 'video/webm' : 'video/mp4';
+        video.appendChild(source);
+        stage.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.className = 'photo-lightbox-img';
+        img.src = item.url;
+        img.alt = item.caption || '';
+        img.decoding = 'async';
+        stage.appendChild(img);
+      }
+
+      cap.textContent = item.caption || '';
+      cap.style.display = item.caption ? '' : 'none';
+
+      tags.innerHTML = '';
+      if (item.date) {
+        const dateTag = document.createElement('span');
+        dateTag.className = 'photo-lightbox-tag';
+        dateTag.appendChild(
+          createIconSvg('M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 12),
+        );
+        dateTag.appendChild(document.createTextNode(item.date));
+        tags.appendChild(dateTag);
+      }
+      if (item.location) {
+        const locTag = document.createElement('span');
+        locTag.className = 'photo-lightbox-tag';
+        locTag.appendChild(
+          createIconSvg('M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 12),
+        );
+        locTag.appendChild(document.createTextNode(item.location));
+        tags.appendChild(locTag);
+      }
+
+      tags.style.display = tags.childElementCount > 0 ? 'flex' : 'none';
+      meta.style.display = item.caption || tags.childElementCount > 0 ? 'flex' : 'none';
+    }
+
+    function goPrev() {
+      if (!hasMultiple) return;
+      idx = (idx - 1 + items.length) % items.length;
+      renderSlide();
+    }
+
+    function goNext() {
+      if (!hasMultiple) return;
+      idx = (idx + 1) % items.length;
+      renderSlide();
+    }
+
+    let isClosed = false;
+    function closeLb(immediate = false) {
+      if (isClosed) return;
+      isClosed = true;
+      cleanupMedia();
+      document.removeEventListener('keydown', keyHandler, true);
+      document.documentElement.classList.remove('lightbox-open');
+      document.body.classList.remove('lightbox-open');
+      if (activeCloseLightbox === closeLb) {
+        activeCloseLightbox = null;
+      }
+      if (immediate) {
+        lb.remove();
+      } else {
+        lb.classList.remove('show');
+        window.setTimeout(() => lb.remove(), 280);
+      }
+    }
+
+    function keyHandler(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        closeLb();
+      } else if (hasMultiple && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goPrev();
+      } else if (hasMultiple && e.key === 'ArrowRight') {
+        e.preventDefault();
+        goNext();
+      }
+    }
+
+    closeBtn.addEventListener('click', () => closeLb());
+    prevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goPrev();
+    });
+    nextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      goNext();
+    });
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb || e.target === content || e.target === stage) {
+        closeLb();
+      }
+    });
+
+    // Touch swipe left/right without hijacking video controls/scrub bar
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchTracking = false;
+
+    lb.addEventListener(
+      'touchstart',
+      (e: TouchEvent) => {
+        if (!hasMultiple || e.touches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        const target = e.target;
+        if (target instanceof Element && target.closest('video, button')) {
+          touchTracking = false;
+          return;
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchTracking = true;
+      },
+      { passive: true },
+    );
+
+    lb.addEventListener(
+      'touchend',
+      (e: TouchEvent) => {
+        if (!touchTracking || !e.changedTouches.length) return;
+        touchTracking = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          if (dx > 0) goPrev();
+          else goNext();
+        }
+      },
+      { passive: true },
+    );
+
+    lb.addEventListener(
+      'touchcancel',
+      () => {
+        touchTracking = false;
+      },
+      { passive: true },
+    );
+
+    activeCloseLightbox = closeLb;
+    document.addEventListener('keydown', keyHandler, true);
+    document.documentElement.classList.add('lightbox-open');
+    document.body.classList.add('lightbox-open');
+    document.body.appendChild(lb);
+    renderSlide();
+    requestAnimationFrame(() => lb.classList.add('show'));
+  };
+
+  (window as Window & { __OPEN_MEDIA_LIGHTBOX__?: OpenLightboxFn }).__OPEN_MEDIA_LIGHTBOX__ =
+    openLightbox;
+
+  const grid = document.getElementById('photoWallGrid');
+  grid?.addEventListener('click', (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
+    const item = target.closest<HTMLElement>('.gallery-card');
+    if (!item) return;
+    const idx = Number.parseInt(item.dataset.index || '0', 10);
+    openLightbox(Number.isFinite(idx) ? idx : 0);
+  });
+</script>

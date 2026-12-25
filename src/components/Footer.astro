@@ -1,0 +1,25 @@
+---
+import type { Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+import { DEFAULT_MESSAGES } from '../i18n/utils';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const startYear = config.loveDate.split('-')[0];
+const defaultFooterLabels = DEFAULT_MESSAGES.footer;
+const madeWithLove = messages?.footer?.madeWithLove || defaultFooterLabels.madeWithLove;
+const customFooterText = config.footerText?.trim();
+const hasHeartWrap = customFooterText ? /^[♥❤💕💗].*[♥❤💕💗]$/.test(customFooterText) : false;
+const footerDisplay = customFooterText
+  ? (hasHeartWrap ? customFooterText : `♥ ${customFooterText} ♥`)
+  : `♥ ${startYear} — ${madeWithLove} ♥`;
+---
+
+<footer class="footer-main text-center text-white/50 text-xs sm:text-sm tracking-wider select-none mt-4 flex flex-col items-center gap-3">
+  <span class="footer-divider" aria-hidden="true"></span>
+  <p class="footer-copy">{footerDisplay}</p>
+</footer>

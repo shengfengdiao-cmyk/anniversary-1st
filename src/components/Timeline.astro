@@ -1,0 +1,677 @@
+---
+import { withBase, type Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+import { DEFAULT_MESSAGES } from '../i18n/utils';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const milestones = (config.milestones ?? []).map((m) => {
+  const combined = [...(m.photos ?? []), ...(m.photo ? [m.photo] : [])];
+  const nodePhotos = Array.from(
+    new Set(
+      combined
+        .map((src) => (typeof src === 'string' ? withBase(src.trim()) : ''))
+        .filter(Boolean),
+    ),
+  );
+  return {
+    ...m,
+    nodePhotos,
+  };
+});
+
+const timelineAriaLabel = messages?.timeline?.ariaLabel || DEFAULT_MESSAGES.timeline.ariaLabel;
+const timelineNow = messages?.timeline?.now || DEFAULT_MESSAGES.timeline.now;
+const timelineClose = messages?.actions?.close || DEFAULT_MESSAGES.actions.close;
+const timelineHint = messages?.timeline?.hint || DEFAULT_MESSAGES.timeline.hint;
+const prevLabel = messages?.photoWall?.prev || DEFAULT_MESSAGES.photoWall.prev;
+const nextLabel = messages?.photoWall?.next || DEFAULT_MESSAGES.photoWall.next;
+---
+
+<section
+  class="w-full max-w-xl sm:max-w-2xl lg:max-w-3xl px-2 reveal timeline-section"
+  id="timelineSection"
+  data-milestone-count={milestones.length}
+  data-close-label={timelineClose}
+  data-prev-label={prevLabel}
+  data-next-label={nextLabel}
+>
+  <div class="timeline-shell">
+    <div class="timeline-track py-5" id="timeline" aria-label={timelineAriaLabel}>
+      <div class="timeline-line"></div>
+      {milestones.map((m) => {
+        const hasPhoto = m.nodePhotos.length > 0;
+        const hasStory = Boolean(m.story?.trim());
+        const isInteractive = hasPhoto || hasStory;
+        const nodeClasses = [
+          'timeline-node',
+          hasStory ? 'has-story' : '',
+          hasPhoto ? 'has-photo' : '',
+          isInteractive ? 'is-interactive' : '',
+        ]
+          .filter(Boolean)
+          .join(' ');
+        const formattedDate = m.date.replace(/-/g, '.');
+        return (
+          <div
+            class={nodeClasses}
+            data-story={m.story ?? ''}
+            data-label={m.label}
+            data-date={m.date}
+            data-icon={m.icon}
+            data-photos={JSON.stringify(m.nodePhotos)}
+            role={isInteractive ? 'button' : undefined}
+            tabindex={isInteractive ? 0 : undefined}
+            aria-label={isInteractive ? `${m.label} · ${formattedDate}` : undefined}
+          >
+            <div class="timeline-node-head">
+              {hasPhoto ? (
+                <div class={`timeline-node-thumb ${m.nodePhotos.length > 1 ? 'timeline-node-thumb--multi' : ''}`}>
+                  <img
+                    src={m.nodePhotos[0]}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="timeline-node-badge" aria-hidden="true">{m.icon}</span>
+                </div>
+              ) : (
+                <div class="timeline-node-icon" aria-hidden="true">{m.icon}</div>
+              )}
+            </div>
+            <div class="timeline-dot"></div>
+            <div class="timeline-date text-white/50 text-[11px] sm:text-xs mt-2">{formattedDate}</div>
+            <div class="timeline-label text-white/60 text-xs sm:text-sm">{m.label}</div>
+          </div>
+        );
+      })}
+      <div class="timeline-node timeline-node-now">
+        <div class="timeline-node-head">
+          <div class="timeline-node-icon timeline-node-icon--now" aria-hidden="true">✨</div>
+        </div>
+        <div class="timeline-dot glow-gold"></div>
+        <div class="timeline-date text-white/50 text-[11px] sm:text-xs mt-2">{timelineNow}</div>
+        <div class="timeline-label text-white/60 text-xs sm:text-sm">{timelineNow}</div>
+      </div>
+    </div>
+    <div class="timeline-fade timeline-fade-left" aria-hidden="true"></div>
+    <div class="timeline-fade timeline-fade-right" aria-hidden="true"></div>
+  </div>
+  <div class="timeline-meta" aria-live="polite">
+    <div class="timeline-hint" id="timelineHint">{timelineHint}</div>
+    <div class="timeline-progress" id="timelineProgress">1/1</div>
+  </div>
+</section>
+
+<script>
+  (function initTimeline() {
+    const section = document.getElementById('timelineSection');
+    const container = document.getElementById('timeline');
+    if (!section || !container) return;
+    const now = container.querySelector<HTMLElement>('.timeline-node:last-child');
+    if (!now) return;
+    const hint = document.getElementById('timelineHint');
+    const progress = document.getElementById('timelineProgress');
+    const leftFade = section.querySelector<HTMLElement>('.timeline-fade-left');
+    const rightFade = section.querySelector<HTMLElement>('.timeline-fade-right');
+    const timelineLine = container.querySelector<HTMLElement>('.timeline-line');
+    const milestoneCount = Number(section.dataset.milestoneCount ?? '0');
+    const closeLabel = section.dataset.closeLabel ?? '关闭';
+    const prevLabel = section.dataset.prevLabel ?? '上一张';
+    const nextLabel = section.dataset.nextLabel ?? '下一张';
+
+    let isScrollable = false;
+    let activeIndex = -1;
+    let hasInteracted = false;
+    let suppressClick = false;
+    let resizeTimer = 0;
+    let dragPointerId = -1;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let hasDragged = false;
+
+    const getNodes = () => Array.from(container.querySelectorAll<HTMLElement>('.timeline-node'));
+
+    const getThreshold = () => (window.matchMedia('(max-width: 640px)').matches ? 6 : 8);
+
+    const updateFades = () => {
+      if (!isScrollable) {
+        leftFade?.classList.remove('is-visible');
+        rightFade?.classList.remove('is-visible');
+        container.classList.remove('has-fade-left', 'has-fade-right');
+        return;
+      }
+      const maxScrollLeft = Math.max(container.scrollWidth - container.clientWidth, 0);
+      const showLeft = container.scrollLeft > 6;
+      const showRight = container.scrollLeft < maxScrollLeft - 6;
+      leftFade?.classList.toggle('is-visible', showLeft);
+      rightFade?.classList.toggle('is-visible', showRight);
+      container.classList.toggle('has-fade-left', showLeft);
+      container.classList.toggle('has-fade-right', showRight);
+    };
+
+    const updateHint = () => {
+      if (!hint) return;
+      const canScroll = isScrollable && container.scrollWidth > container.clientWidth + 1;
+      hint.classList.toggle('is-visible', canScroll && !hasInteracted);
+    };
+
+    const findActiveIndex = () => {
+      const nodes = getNodes();
+      if (!nodes.length) return -1;
+      const center = container.scrollLeft + container.clientWidth / 2;
+      let minDistance = Number.POSITIVE_INFINITY;
+      let index = 0;
+
+      nodes.forEach((node, idx) => {
+        const nodeCenter = node.offsetLeft + node.clientWidth / 2;
+        const distance = Math.abs(nodeCenter - center);
+        if (distance < minDistance) {
+          minDistance = distance;
+          index = idx;
+        }
+      });
+
+      return index;
+    };
+
+    const paintActive = (index: number) => {
+      const nodes = getNodes();
+      if (!nodes.length) return;
+      const safeIndex = Math.max(0, Math.min(index, nodes.length - 1));
+      activeIndex = safeIndex;
+      nodes.forEach((node, idx) => {
+        const isActive = idx === safeIndex;
+        node.classList.toggle('is-active', isActive);
+        if (isActive) node.setAttribute('aria-current', 'step');
+        else node.removeAttribute('aria-current');
+      });
+      if (progress) progress.textContent = `${safeIndex + 1}/${nodes.length}`;
+    };
+
+    const centerNode = (targetNode: HTMLElement, behavior: ScrollBehavior = 'smooth') => {
+      const targetLeft = targetNode.offsetLeft - (container.clientWidth - targetNode.clientWidth) / 2;
+      container.scrollTo({ left: Math.max(targetLeft, 0), behavior });
+    };
+
+    const updateLine = () => {
+      if (!timelineLine) return;
+      const nodes = getNodes();
+      if (nodes.length < 2) return;
+      const first = nodes[0];
+      const last = nodes[nodes.length - 1];
+      if (!first || !last) return;
+
+      const firstDot = first.querySelector<HTMLElement>('.timeline-dot');
+      if (firstDot) {
+        // Use offsetTop so CSS transform from .reveal / :hover never skews line alignment
+        const dotCenterY = first.offsetTop + firstDot.offsetTop + firstDot.offsetHeight / 2;
+        timelineLine.style.top = `${dotCenterY}px`;
+      }
+
+      const start = first.offsetLeft + first.offsetWidth / 2;
+      const end = last.offsetLeft + last.offsetWidth / 2;
+      timelineLine.style.left = `${start}px`;
+      timelineLine.style.right = 'auto';
+      timelineLine.style.width = `${Math.max(end - start, 0)}px`;
+    };
+
+    const updateIndicators = () => {
+      if (!isScrollable) {
+        updateLine();
+        return;
+      }
+      updateLine();
+      paintActive(findActiveIndex());
+      updateFades();
+      updateHint();
+    };
+
+    const applyLayoutMode = () => {
+      const shouldScrollable = milestoneCount >= getThreshold();
+      if (shouldScrollable !== isScrollable) {
+        isScrollable = shouldScrollable;
+        section.classList.toggle('is-scrollable', shouldScrollable);
+        container.classList.toggle('is-scrollable', shouldScrollable);
+        container.tabIndex = shouldScrollable ? 0 : -1;
+        if (!shouldScrollable) {
+          container.scrollTo({ left: 0, behavior: 'auto' });
+          activeIndex = -1;
+          getNodes().forEach((node) => {
+            node.classList.remove('is-active');
+            node.removeAttribute('aria-current');
+          });
+          hasInteracted = false;
+          requestAnimationFrame(() => updateLine());
+        } else {
+          hasInteracted = false;
+          requestAnimationFrame(() => {
+            container.scrollTo({ left: 0, behavior: 'auto' });
+            updateLine();
+            paintActive(0);
+            updateFades();
+            updateHint();
+          });
+        }
+      }
+
+      if (isScrollable) {
+        updateIndicators();
+      } else {
+        requestAnimationFrame(() => updateLine());
+        updateFades();
+        updateHint();
+      }
+    };
+
+    applyLayoutMode();
+
+    window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => applyLayoutMode(), 120);
+    });
+
+    container.addEventListener(
+      'scroll',
+      () => {
+        if (!isScrollable) return;
+        if (container.scrollLeft > 6) hasInteracted = true;
+        updateIndicators();
+      },
+      { passive: true },
+    );
+
+    container.addEventListener('keydown', (event) => {
+      if (!isScrollable) return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if ((event.target as Element)?.closest('.timeline-node') && event.target !== container) {
+        // Allow arrow keys to also move along timeline when focused on a node
+      }
+      event.preventDefault();
+      hasInteracted = true;
+      const nodes = getNodes();
+      if (!nodes.length) return;
+      const current = activeIndex >= 0 ? activeIndex : findActiveIndex();
+      const next =
+        event.key === 'ArrowRight'
+          ? Math.min(nodes.length - 1, current + 1)
+          : Math.max(0, current - 1);
+      paintActive(next);
+      centerNode(nodes[next], 'smooth');
+      updateHint();
+    });
+
+    container.addEventListener('pointerdown', (event) => {
+      if (!isScrollable || event.pointerType === 'touch' || event.button !== 0) return;
+      dragPointerId = event.pointerId;
+      dragStartX = event.clientX;
+      dragStartScroll = container.scrollLeft;
+      hasDragged = false;
+    });
+
+    container.addEventListener('pointermove', (event) => {
+      if (dragPointerId !== event.pointerId) return;
+      const delta = event.clientX - dragStartX;
+      if (!hasDragged && Math.abs(delta) > 3) {
+        hasDragged = true;
+        container.classList.add('is-dragging');
+        try {
+          container.setPointerCapture(event.pointerId);
+        } catch {
+          // Ignore if pointer capture is unavailable
+        }
+      }
+      if (!hasDragged) return;
+      hasInteracted = true;
+      container.scrollLeft = dragStartScroll - delta;
+    });
+
+    const stopDrag = (event: PointerEvent) => {
+      if (dragPointerId !== event.pointerId) return;
+      try {
+        if (container.hasPointerCapture(event.pointerId)) {
+          container.releasePointerCapture(event.pointerId);
+        }
+      } catch {
+        // Ignore if pointer capture was already released
+      }
+      container.classList.remove('is-dragging');
+      if (hasDragged) {
+        suppressClick = true;
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 0);
+      }
+      dragPointerId = -1;
+      hasDragged = false;
+      updateIndicators();
+    };
+
+    container.addEventListener('pointerup', stopDrag);
+    container.addEventListener('pointercancel', stopDrag);
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
+
+    const createChevronSvg = (pathD: string) => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('width', '18');
+      svg.setAttribute('height', '18');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '2.2');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', pathD);
+      svg.appendChild(path);
+      return svg;
+    };
+
+    const openStoryModal = (node: HTMLElement) => {
+      const story = (node.dataset.story ?? '').trim();
+      const icon = (node.dataset.icon ?? '').trim();
+      const label = (node.dataset.label ?? '').trim();
+      const date = (node.dataset.date ?? '').trim().replace(/-/g, '.');
+
+      let nodePhotos: string[] = [];
+      try {
+        const parsed = JSON.parse(node.dataset.photos ?? '[]');
+        if (Array.isArray(parsed)) {
+          nodePhotos = parsed.filter(
+            (item): item is string => typeof item === 'string' && item.trim().length > 0,
+          );
+        }
+      } catch {
+        nodePhotos = [];
+      }
+
+      if (!story && !nodePhotos.length) return;
+
+      document.querySelectorAll('.story-overlay').forEach((existing) => existing.remove());
+
+      const hasPhotos = nodePhotos.length > 0;
+      const hasMultiple = nodePhotos.length > 1;
+      let photoIdx = 0;
+      let stepPhoto: ((delta: number) => void) | null = null;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'story-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', label || date || '回忆故事');
+
+      const card = document.createElement('div');
+      card.className = `story-card glass ${hasPhotos ? 'story-card--with-photo' : ''}`;
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'story-close';
+      closeBtn.setAttribute('aria-label', closeLabel);
+      closeBtn.textContent = '×';
+      card.appendChild(closeBtn);
+
+      if (hasPhotos) {
+        const mediaWrap = document.createElement('div');
+        mediaWrap.className = 'story-media';
+
+        const frame = document.createElement('button');
+        frame.type = 'button';
+        frame.className = 'story-media-frame';
+        frame.setAttribute('aria-label', '点击查看大图');
+
+        const img = document.createElement('img');
+        img.className = 'story-photo';
+        img.src = nodePhotos[0];
+        img.alt = label || '';
+        img.decoding = 'async';
+        frame.appendChild(img);
+
+        const zoomHint = document.createElement('span');
+        zoomHint.className = 'story-photo-zoom-hint';
+        zoomHint.setAttribute('aria-hidden', 'true');
+        const zoomSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        zoomSvg.setAttribute('viewBox', '0 0 24 24');
+        zoomSvg.setAttribute('width', '14');
+        zoomSvg.setAttribute('height', '14');
+        zoomSvg.setAttribute('fill', 'none');
+        zoomSvg.setAttribute('stroke', 'currentColor');
+        zoomSvg.setAttribute('stroke-width', '2');
+        zoomSvg.setAttribute('stroke-linecap', 'round');
+        zoomSvg.setAttribute('stroke-linejoin', 'round');
+        const zoomPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        zoomPath.setAttribute('d', 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7');
+        zoomSvg.appendChild(zoomPath);
+        zoomHint.appendChild(zoomSvg);
+        frame.appendChild(zoomHint);
+
+        mediaWrap.appendChild(frame);
+
+        let counterBadge: HTMLSpanElement | null = null;
+        let dotButtons: HTMLButtonElement[] = [];
+
+        const renderPhoto = (nextIdx: number) => {
+          photoIdx = ((nextIdx % nodePhotos.length) + nodePhotos.length) % nodePhotos.length;
+          img.src = nodePhotos[photoIdx];
+          if (counterBadge) counterBadge.textContent = `${photoIdx + 1} / ${nodePhotos.length}`;
+          dotButtons.forEach((dot, i) => {
+            dot.classList.toggle('is-active', i === photoIdx);
+            dot.setAttribute('aria-selected', String(i === photoIdx));
+          });
+        };
+
+        const openFullscreen = () => {
+          const win = window as Window & {
+            __OPEN_MEDIA_LIGHTBOX__?: (
+              index: number,
+              items?: Array<{
+                url: string;
+                type?: 'image' | 'video';
+                caption?: string;
+                date?: string;
+              }>,
+            ) => void;
+          };
+          if (typeof win.__OPEN_MEDIA_LIGHTBOX__ === 'function') {
+            const items = nodePhotos.map((url) => ({
+              url,
+              type: 'image' as const,
+              caption: label ? `${icon ? `${icon} ` : ''}${label}` : undefined,
+              date: date || undefined,
+            }));
+            win.__OPEN_MEDIA_LIGHTBOX__(photoIdx, items);
+          }
+        };
+
+        if (hasMultiple) {
+          stepPhoto = (delta: number) => renderPhoto(photoIdx + delta);
+
+          counterBadge = document.createElement('span');
+          counterBadge.className = 'story-media-counter';
+          counterBadge.textContent = `1 / ${nodePhotos.length}`;
+          mediaWrap.appendChild(counterBadge);
+
+          const prevBtn = document.createElement('button');
+          prevBtn.type = 'button';
+          prevBtn.className = 'story-media-nav story-media-prev';
+          prevBtn.setAttribute('aria-label', prevLabel);
+          prevBtn.appendChild(createChevronSvg('m15 18-6-6 6-6'));
+          prevBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            renderPhoto(photoIdx - 1);
+          });
+
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'story-media-nav story-media-next';
+          nextBtn.setAttribute('aria-label', nextLabel);
+          nextBtn.appendChild(createChevronSvg('m9 18 6-6-6-6'));
+          nextBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            renderPhoto(photoIdx + 1);
+          });
+
+          const dotsWrap = document.createElement('div');
+          dotsWrap.className = 'story-media-dots';
+          dotsWrap.setAttribute('role', 'tablist');
+          dotButtons = nodePhotos.map((_, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = `story-media-dot ${i === 0 ? 'is-active' : ''}`;
+            dot.setAttribute('role', 'tab');
+            dot.setAttribute('aria-selected', String(i === 0));
+            dot.setAttribute('aria-label', `第 ${i + 1} 张`);
+            dot.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              renderPhoto(i);
+            });
+            dotsWrap.appendChild(dot);
+            return dot;
+          });
+
+          mediaWrap.appendChild(prevBtn);
+          mediaWrap.appendChild(nextBtn);
+          mediaWrap.appendChild(dotsWrap);
+
+          let swipeX = 0;
+          let swipeY = 0;
+          let swiped = false;
+          mediaWrap.addEventListener(
+            'touchstart',
+            (ev) => {
+              if (ev.touches.length !== 1) return;
+              swipeX = ev.touches[0].clientX;
+              swipeY = ev.touches[0].clientY;
+              swiped = false;
+            },
+            { passive: true },
+          );
+          mediaWrap.addEventListener(
+            'touchend',
+            (ev) => {
+              if (!ev.changedTouches.length) return;
+              const dx = ev.changedTouches[0].clientX - swipeX;
+              const dy = ev.changedTouches[0].clientY - swipeY;
+              if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                swiped = true;
+                renderPhoto(dx > 0 ? photoIdx - 1 : photoIdx + 1);
+              }
+            },
+            { passive: true },
+          );
+
+          frame.addEventListener('click', () => {
+            if (swiped) {
+              swiped = false;
+              return;
+            }
+            openFullscreen();
+          });
+        } else {
+          frame.addEventListener('click', openFullscreen);
+        }
+
+        card.appendChild(mediaWrap);
+      }
+
+      const body = document.createElement('div');
+      body.className = 'story-body';
+
+      const header = document.createElement('div');
+      header.className = 'story-header';
+      header.textContent = `${icon ? `${icon} ` : ''}${label}${date ? ` · ${date}` : ''}`;
+      body.appendChild(header);
+
+      if (story) {
+        const paragraphsWrap = document.createElement('div');
+        paragraphsWrap.className = 'story-paragraphs';
+        story
+          .split(/\n+/)
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .forEach((line) => {
+            const p = document.createElement('p');
+            p.className = 'story-paragraph';
+            p.textContent = line;
+            paragraphsWrap.appendChild(p);
+          });
+        body.appendChild(paragraphsWrap);
+      }
+
+      card.appendChild(body);
+      overlay.appendChild(card);
+
+      let closed = false;
+      const onKeyDown = (ev: KeyboardEvent) => {
+        if (document.querySelector('.photo-lightbox')) return;
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          close();
+        } else if (stepPhoto && ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          stepPhoto(-1);
+        } else if (stepPhoto && ev.key === 'ArrowRight') {
+          ev.preventDefault();
+          stepPhoto(1);
+        }
+      };
+
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        document.removeEventListener('keydown', onKeyDown);
+        overlay.classList.remove('show');
+        if (!document.querySelector('.photo-lightbox')) {
+          document.documentElement.classList.remove('modal-open');
+          document.body.classList.remove('modal-open');
+        }
+        window.setTimeout(() => overlay.remove(), 320);
+      };
+
+      closeBtn.addEventListener('click', close);
+      overlay.addEventListener('click', (ev) => {
+        if (ev.target === overlay) close();
+      });
+      document.addEventListener('keydown', onKeyDown);
+      document.documentElement.classList.add('modal-open');
+      document.body.classList.add('modal-open');
+      document.body.appendChild(overlay);
+      requestAnimationFrame(() => overlay.classList.add('show'));
+    };
+
+    const activateNode = (node: HTMLElement) => {
+      if (node === now) return;
+      const nodes = getNodes();
+      const index = nodes.indexOf(node);
+      if (index >= 0) {
+        paintActive(index);
+        if (isScrollable) centerNode(node, 'smooth');
+      }
+      openStoryModal(node);
+    };
+
+    container.addEventListener('click', (e) => {
+      if (suppressClick) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const node = target.closest<HTMLElement>('.timeline-node');
+      if (!node || node === now) return;
+      activateNode(node);
+    });
+
+    container.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const node = target.closest<HTMLElement>('.timeline-node.is-interactive');
+      if (!node || node === now) return;
+      e.preventDefault();
+      activateNode(node);
+    });
+  })();
+</script>

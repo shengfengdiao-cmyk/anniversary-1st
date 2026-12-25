@@ -1,0 +1,167 @@
+---
+import type { Config } from '../config';
+import type { LocaleMessages } from '../i18n/utils';
+
+interface Props {
+  config: Config;
+  messages?: LocaleMessages;
+}
+
+const { config, messages } = Astro.props;
+const letter = config.loveLetter;
+const paragraphs = (letter?.paragraphs ?? []).map((p) => p.trim()).filter(Boolean);
+const shouldRender = Boolean(letter && letter.enabled !== false && paragraphs.length > 0);
+const isEnglish = messages?.sections?.loveLetter === 'First Anniversary Letter';
+
+const title = letter?.title?.trim() || messages?.sections?.loveLetter || '一周年专属情书';
+const envelopeHint =
+  letter?.envelopeHint?.trim() ||
+  (isEnglish ? 'Tap the wax seal to open our letter' : '点击火漆印，拆开这封一周年信件');
+const greeting = letter?.greeting?.trim();
+const signature = letter?.signature?.trim();
+const date = letter?.date?.trim();
+const openAriaLabel = isEnglish ? 'Open anniversary love letter' : '拆开一周年专属情书';
+const closeLabel = isEnglish ? 'Fold & seal envelope' : '合上信封';
+---
+
+{shouldRender && (
+  <div class="letter-section reveal" data-letter-root data-letter-state="sealed">
+    <div class="letter-envelope-stage" data-letter-stage>
+      <div class="letter-envelope" data-letter-envelope>
+        <div class="letter-flap" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="letter-wax-seal"
+          data-letter-open
+          aria-expanded="false"
+          aria-controls="loveLetterPaper"
+          aria-label={openAriaLabel}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </button>
+        <div class="letter-envelope-title font-hand">{title}</div>
+        <p class="letter-envelope-hint">{envelopeHint}</p>
+      </div>
+    </div>
+
+    <article
+      class="letter-paper"
+      id="loveLetterPaper"
+      data-letter-paper
+      role="region"
+      aria-label={title}
+      tabindex="-1"
+      hidden
+    >
+      <header class="letter-paper-header">
+        <span class="letter-paper-emblem" aria-hidden="true">♥</span>
+        <h3 class="letter-paper-title font-hand">{title}</h3>
+      </header>
+
+      {greeting && <p class="letter-paper-greeting font-hand">{greeting}</p>}
+
+      <div class="letter-paper-body">
+        {paragraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+
+      {(signature || date) && (
+        <footer class="letter-paper-footer">
+          {signature && <p class="letter-paper-signature font-hand">{signature}</p>}
+          {date && <p class="letter-paper-date">{date}</p>}
+        </footer>
+      )}
+
+      <div class="letter-actions">
+        <button type="button" class="letter-close-btn" data-letter-close>
+          <span aria-hidden="true">✉</span>
+          <span>{closeLabel}</span>
+        </button>
+      </div>
+    </article>
+  </div>
+)}
+
+<script>
+  (function initLoveLetters() {
+    const roots = document.querySelectorAll('[data-letter-root]');
+    roots.forEach((root) => {
+      if (!(root instanceof HTMLElement) || root.dataset.bound === '1') return;
+      root.dataset.bound = '1';
+
+      const stage = root.querySelector('[data-letter-stage]');
+      const envelope = root.querySelector('[data-letter-envelope]');
+      const openBtn = root.querySelector('[data-letter-open]');
+      const paper = root.querySelector('[data-letter-paper]');
+      const closeBtn = root.querySelector('[data-letter-close]');
+
+      if (
+        !(stage instanceof HTMLElement) ||
+        !(envelope instanceof HTMLElement) ||
+        !(openBtn instanceof HTMLButtonElement) ||
+        !(paper instanceof HTMLElement)
+      ) {
+        return;
+      }
+
+      let openTimer = 0;
+
+      const finishOpen = () => {
+        openTimer = 0;
+        stage.hidden = true;
+        paper.hidden = false;
+        root.classList.remove('is-opening');
+        root.classList.add('is-open');
+        root.dataset.letterState = 'open';
+        openBtn.setAttribute('aria-expanded', 'true');
+        paper.focus({ preventScroll: true });
+      };
+
+      const handleOpen = () => {
+        if (root.dataset.letterState === 'open' || root.classList.contains('is-opening')) return;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) {
+          finishOpen();
+          return;
+        }
+        root.classList.add('is-opening');
+        openBtn.setAttribute('aria-expanded', 'true');
+        openTimer = window.setTimeout(finishOpen, 380);
+      };
+
+      const handleClose = () => {
+        if (openTimer) {
+          window.clearTimeout(openTimer);
+          openTimer = 0;
+        }
+        paper.hidden = true;
+        stage.hidden = false;
+        root.classList.remove('is-opening', 'is-open');
+        root.dataset.letterState = 'sealed';
+        openBtn.setAttribute('aria-expanded', 'false');
+        openBtn.focus({ preventScroll: true });
+      };
+
+      openBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        handleOpen();
+      });
+
+      envelope.addEventListener('click', handleOpen);
+
+      if (closeBtn instanceof HTMLButtonElement) {
+        closeBtn.addEventListener('click', handleClose);
+      }
+    });
+  })();
+</script>

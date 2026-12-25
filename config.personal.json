@@ -1,0 +1,183 @@
+{
+  "boy": "你的男孩",
+  "girl": "我的女孩",
+  "loveDate": "2026-01-01",
+  "anniversaryBadge": "Our 1st Anniversary · 2026.01.01 — 2027.01.01",
+  "avatars": {
+    "boy": "/avatars/boy.webp",
+    "girl": "/avatars/girl.webp"
+  },
+  "motto": "一周年快乐，往后余生，岁岁年年皆是你",
+  "quotes": [
+    "一周年快乐，往后余生，岁岁年年皆是你",
+    "平淡日子里，你是最温柔的惊喜",
+    "春风十里，不如和你在一起的每一天",
+    "斯人若彩虹，遇上方知有",
+    "谢谢你把这一整年，都过成了我最喜欢的模样"
+  ],
+  "milestones": [
+    {
+      "date": "2026-01-01",
+      "label": "故事的起点",
+      "icon": "💕",
+      "photo": "/photos/05.webp",
+      "story": "新年的第一天，我们正式牵起彼此的手。从「得偿所愿」的伏笔到真正走到一起，往后的每一天都开始闪闪发光。（可在 config.personal.json 中替换成你们的真实回忆）"
+    },
+    {
+      "date": "2026-02-14",
+      "label": "第一个情人节",
+      "icon": "🌹",
+      "photo": "/photos/02.webp",
+      "story": "肩并肩靠在镜头前拍下这张合照，你托着脸笑得特别甜，那一刻觉得全世界的温柔都在我身边。"
+    },
+    {
+      "date": "2026-05-20",
+      "label": "三餐与四季",
+      "icon": "🍜",
+      "photo": "/photos/04.webp",
+      "story": "最幸福的事其实很简单，就是和你面对面坐着，分享同一桌热气腾腾的晚饭，把平凡的日子过出仪式感。"
+    },
+    {
+      "date": "2026-08-19",
+      "label": "晚风与偏爱",
+      "icon": "🌙",
+      "photo": "/photos/03.webp",
+      "story": "夏夜的晚风很轻，灯火也很温柔。凑近偷亲你脸颊的这一秒，是我私藏了一整年的心动瞬间。"
+    },
+    {
+      "date": "2026-10-01",
+      "label": "搞怪的日常",
+      "icon": "📸",
+      "photo": "/photos/01.webp",
+      "story": "最喜欢你在我面前毫无顾忌地做鬼脸、调皮吐舌头的样子。和你在一起的每一天，都充满笑声和松弛感。"
+    },
+    {
+      "date": "2026-12-25",
+      "label": "奔向一周年",
+      "icon": "🎄",
+      "photos": [
+        "/photos/02.webp",
+        "/photos/03.webp"
+      ],
+      "story": "转眼又到了冬天，倒数着即将到来的 2027 年元旦。翻看这一年的照片和视频，越发确定——谢谢你一直在我身边。"
+    }
+  ],
+  "photos": [
+    {
+      "url": "/photos/01.webp",
+      "type": "image",
+      "caption": "调皮可爱的你，连做鬼脸都让人心动",
+      "date": "2026"
+    },
+    {
+      "url": "/photos/02.webp",
+      "type": "image",
+      "caption": "靠在一起的日常，是今年最喜欢的画面",
+      "date": "2026"
+    },
+    {
+      "url": "/photos/03.webp",
+      "type": "image",
+      "caption": "夜色温柔，把偏爱悄悄印在脸颊上",
+      "date": "2026"
+    },
+    {
+      "url": "/photos/04.webp",
+      "type": "image",
+      "caption": "一屋两人，三餐四季，和你吃每顿饭都开心",
+      "date": "2026"
+    },
+    {
+      "url": "/photos/05.webp",
+      "type": "image",
+      "caption": "得偿所愿 · 好事发生",
+      "date": "2021-10-06"
+    },
+    {
+      "url": "/videos/01.mp4",
+      "type": "video",
+      "poster": "/videos/01-poster.webp",
+      "caption": "动态回忆 · 瞬间一",
+      "date": "2026"
+    },
+    {
+      "url": "/videos/02.mp4",
+      "type": "video",
+      "poster": "/videos/02-poster.webp",
+      "caption": "动态回忆 · 瞬间二",
+      "date": "2026"
+    }
+  ],
+  "loveLetter": {
+    "enabled": true,
+    "title": "致最爱的你 · 一周年",
+    "envelopeHint": "点击火漆印，拆开这封一周年信件",
+    "greeting": "亲爱的女孩：",
+    "paragraphs": [
+      "当你打开这封信的时候，我们已经从 2026 年的第一天，一起走到了 2027 年的新起点。整整三百六十五天，听起来很长，但和你在一起，却又觉得每一天都过得像风一样轻快。",
+      "这一年里，我们一起吃过很多顿热气腾腾的饭，拍过很多张或搞怪或温柔的合照，也在无数个平淡的清晨与夜晚里，慢慢成为了彼此最踏实的依靠。很多以前觉得普通的瞬间，因为身边是你，都变成了值得反复回味的珍藏。",
+      "谢谢你的出现，让我真切地感受到什么是「得偿所愿」。谢谢你包容我的小笨拙，也谢谢你在我面前总是那么真实、可爱、闪闪发光。",
+      "一周年只是我们的第一章。新的一年，我还想牵着你的手去更多没去过的地方，看更多次日落，拍更多张合影，把「我们」的故事一页一页温柔地写下去。",
+      "一周年快乐，我的女孩。往后余生，请继续多多指教呀。（这封信可以在 config.personal.json 的 loveLetter 字段中替换成你亲手写给她的专属情书）"
+    ],
+    "signature": "永远爱你的男孩",
+    "date": "2027.01.01"
+  },
+  "timers": [
+    {
+      "label": "相恋时光",
+      "icon": "💕",
+      "date": "2026-01-01"
+    }
+  ],
+  "anniversaries": [
+    {
+      "label": "相恋纪念日",
+      "icon": "🎉",
+      "date": "2026-01-01",
+      "easterEggTemplates": {
+        "soon": "💗 距离我们的{displayLabel}还有 {gap} 天，已经开始期待元旦啦~",
+        "today": "💗 今天是我们的{displayLabel}，谢谢你陪我走过这一整年！",
+        "celebrate": "{displayLabel}快乐！2026 到 2027，谢谢你一直在我身边 💕"
+      }
+    }
+  ],
+  "includeDefaultAnniversaries": false,
+  "anniversaryCountdownThreshold": 14,
+  "secretMessage": "谢谢你陪我走过这一整年，一周年快乐，往后岁岁年年都想和你在一起 ♥",
+  "footerText": "2026.01.01 — 2027.01.01 · 致我们的第一年",
+  "siteUrl": "https://shengfengdiao-cmyk.github.io/anniversary-1st",
+  "siteName": "Our 1st Anniversary",
+  "seoDescription": "我们的一周年专属纪念页 · 2026.01.01 — 2027.01.01，记录相恋一整年的温柔瞬间与心意。",
+  "defaultTheme": "light",
+  "sectionOrder": [
+    "timers",
+    "timeline",
+    "photoWall",
+    "loveLetter",
+    "anniversary"
+  ],
+  "sections": {
+    "todaySummary": false,
+    "stats": false,
+    "timers": true,
+    "timeline": true,
+    "photoWall": true,
+    "loveLetter": true,
+    "anniversary": true,
+    "wishes": false,
+    "themeToggle": false,
+    "share": false
+  },
+  "music": {
+    "enabled": false,
+    "autoPlay": false
+  },
+  "privacy": {
+    "privateMode": true,
+    "noIndex": true
+  },
+  "passwordConfig": {
+    "enabled": false
+  }
+}
