@@ -13,6 +13,7 @@ export interface LocaleMessages {
     timeline: string;
     photoWall: string;
     loveLetter: string;
+    secretSurprise: string;
     anniversary: string;
     wishes: string;
     stats: string;

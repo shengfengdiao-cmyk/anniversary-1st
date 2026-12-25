@@ -212,10 +212,8 @@ export function resolveIosStartupImages(
 
 export const DEFAULT_SECTION_ORDER: SectionKey[] = [
   'timers',
-  'timeline',
   'photoWall',
-  'loveLetter',
-  'anniversary',
+  'secretSurprise',
 ];
 
 const ALL_SECTION_KEYS: SectionKey[] = [
@@ -225,6 +223,7 @@ const ALL_SECTION_KEYS: SectionKey[] = [
   'timeline',
   'photoWall',
   'loveLetter',
+  'secretSurprise',
   'anniversary',
   'wishes',
 ];

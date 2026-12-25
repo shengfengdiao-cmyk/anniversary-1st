@@ -200,6 +200,7 @@ const nextLabel = messages?.photoWall?.next || DEFAULT_MESSAGES.photoWall.next;
 
     const updateLine = () => {
       if (!timelineLine) return;
+      if (container.offsetParent === null || container.clientWidth === 0) return;
       const nodes = getNodes();
       if (nodes.length < 2) return;
       const first = nodes[0];
@@ -269,6 +270,27 @@ const nextLabel = messages?.photoWall?.next || DEFAULT_MESSAGES.photoWall.next;
     };
 
     applyLayoutMode();
+
+    const refreshOnSurpriseOpen = () => {
+      applyLayoutMode();
+      requestAnimationFrame(() => {
+        updateLine();
+        if (isScrollable) {
+          paintActive(activeIndex >= 0 ? activeIndex : 0);
+          updateFades();
+          updateHint();
+        }
+      });
+      window.setTimeout(() => {
+        updateLine();
+        if (isScrollable) {
+          updateFades();
+          updateHint();
+        }
+      }, 340);
+    };
+
+    window.addEventListener('love-page:surprise-opened', refreshOnSurpriseOpen);
 
     window.addEventListener('resize', () => {
       window.clearTimeout(resizeTimer);

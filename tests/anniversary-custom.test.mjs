@@ -8,6 +8,7 @@ const resolvers = await jiti.import('../src/config/resolvers.ts');
 const defaults = await jiti.import('../src/config/defaults.ts');
 const configEntry = await jiti.import('../src/config.ts');
 const anniversaryLogic = await jiti.import('../src/scripts/anniversary/logic.ts');
+const surpriseLogic = await jiti.import('../src/scripts/surprise/logic.ts');
 
 const {
   DEFAULT_SECTION_ORDER,
@@ -21,6 +22,7 @@ const {
 const { DEFAULT_CONFIG } = defaults;
 const { CONFIG } = configEntry;
 const { getAnniversaryInfo, formatDisplayLabel, renderAnniversaryText } = anniversaryLogic;
+const { getSurpriseCountdown, isPreviewUnlocked, formatLockedToast } = surpriseLogic;
 
 describe('1st Anniversary custom configuration & resolvers', () => {
   it('resolveTimers emits no marriage items when marriageDate is omitted', () => {
@@ -82,14 +84,14 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     assert.ok(celebrateText.includes('第 1 个相恋纪念日'));
   });
 
-  it('resolveSectionOrder includes photoWall and loveLetter in narrative order', () => {
-    const expectedOrder = ['timers', 'timeline', 'photoWall', 'loveLetter', 'anniversary'];
+  it('resolveSectionOrder uses couple-space default order while preserving custom keys', () => {
+    const expectedOrder = ['timers', 'photoWall', 'secretSurprise'];
     assert.deepEqual(DEFAULT_SECTION_ORDER, expectedOrder);
     assert.deepEqual(resolveSectionOrder({}), expectedOrder);
     assert.deepEqual(resolveSectionOrder(CONFIG), expectedOrder);
 
-    const customOrder = resolveSectionOrder({ sectionOrder: ['timeline', 'photoWall'] });
-    assert.deepEqual(customOrder, ['timeline', 'photoWall', 'timers', 'loveLetter', 'anniversary']);
+    const customOrder = resolveSectionOrder({ sectionOrder: ['timeline', 'photoWall', 'loveLetter'] });
+    assert.deepEqual(customOrder, ['timeline', 'photoWall', 'loveLetter', 'timers', 'secretSurprise']);
   });
 
   it('resolveSiteImage handles leading video entries via poster or first image fallback', () => {
@@ -170,5 +172,79 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     assert.equal(stripBasePath('/anniversary-1st/en-us/', '/anniversary-1st'), '/en-us/');
     assert.equal(stripBasePath('/anniversary-1st/zh-cn/', '/anniversary-1st'), '/zh-cn/');
     assert.equal(stripBasePath('/en-us/', '/'), '/en-us/');
+  });
+
+  it('getSurpriseCountdown respects UTC+8 unlock boundary accurately across dates and midnight', () => {
+    const unlockAt = '2027-01-01T00:00:00+08:00';
+
+    // 2026-12-25 12:30:15 UTC+8 -> 6 days, 11h, 29m, 45s remaining
+    const christmas = getSurpriseCountdown(unlockAt, new Date('2026-12-25T12:30:15+08:00'));
+    assert.equal(christmas.unlocked, false);
+    assert.equal(christmas.days, 6);
+    assert.equal(christmas.hours, '11');
+    assert.equal(christmas.minutes, '29');
+    assert.equal(christmas.seconds, '45');
+    assert.ok(christmas.remainingMs > 0);
+
+    // 2026-12-25 00:00:00 UTC+8 -> exactly 7 days remaining
+    const christmasStart = getSurpriseCountdown(unlockAt, new Date('2026-12-25T00:00:00+08:00'));
+    assert.equal(christmasStart.unlocked, false);
+    assert.equal(christmasStart.days, 7);
+    assert.equal(christmasStart.hours, '00');
+    assert.equal(christmasStart.minutes, '00');
+    assert.equal(christmasStart.seconds, '00');
+
+    // 1 second before midnight: 2026-12-31T23:59:59+08:00
+    const oneSecBefore = getSurpriseCountdown(unlockAt, new Date('2026-12-31T23:59:59+08:00'));
+    assert.equal(oneSecBefore.unlocked, false);
+    assert.equal(oneSecBefore.remainingMs, 1000);
+    assert.equal(oneSecBefore.days, 0);
+    assert.equal(oneSecBefore.hours, '00');
+    assert.equal(oneSecBefore.minutes, '00');
+    assert.equal(oneSecBefore.seconds, '01');
+
+    // Sub-second before midnight stays locked and displays 01s instead of 00s
+    const halfSecBefore = getSurpriseCountdown(unlockAt, new Date('2026-12-31T23:59:59.500+08:00'));
+    assert.equal(halfSecBefore.unlocked, false);
+    assert.equal(halfSecBefore.remainingMs, 500);
+    assert.equal(halfSecBefore.seconds, '01');
+
+    // Exact unlock timestamp: 2027-01-01T00:00:00+08:00
+    const exactUnlock = getSurpriseCountdown(unlockAt, new Date('2027-01-01T00:00:00+08:00'));
+    assert.equal(exactUnlock.unlocked, true);
+    assert.equal(exactUnlock.remainingMs, 0);
+    assert.equal(exactUnlock.days, 0);
+    assert.equal(exactUnlock.hours, '00');
+    assert.equal(exactUnlock.minutes, '00');
+    assert.equal(exactUnlock.seconds, '00');
+
+    // After unlock timestamp
+    const afterUnlock = getSurpriseCountdown(unlockAt, new Date('2027-01-02T08:00:00+08:00'));
+    assert.equal(afterUnlock.unlocked, true);
+    assert.equal(afterUnlock.remainingMs, 0);
+
+    // formatLockedToast substitutes remaining countdown cleanly
+    const toast = formatLockedToast(christmas);
+    assert.ok(toast.includes('6 天 11 时 29 分 45 秒'), `Unexpected toast: ${toast}`);
+    const customToast = formatLockedToast(
+      oneSecBefore,
+      '再等 {days} 天 {hours} 时 {minutes} 分 {seconds} 秒哦',
+    );
+    assert.equal(customToast, '再等 0 天 00 时 00 分 01 秒哦');
+  });
+
+  it('isPreviewUnlocked requires exact match against non-empty trimmed previewKey', () => {
+    assert.equal(isPreviewUnlocked('?preview=2027', '2027'), true);
+    assert.equal(isPreviewUnlocked('?foo=bar&preview=2027&baz=1', '2027'), true);
+    assert.equal(isPreviewUnlocked('preview=2027', ' 2027 '), true);
+
+    assert.equal(isPreviewUnlocked('?preview=2026', '2027'), false);
+    assert.equal(isPreviewUnlocked('?preview=20270', '2027'), false);
+    assert.equal(isPreviewUnlocked('?preview=2027 ', '2027'), false);
+    assert.equal(isPreviewUnlocked('', '2027'), false);
+    assert.equal(isPreviewUnlocked('?preview=2027', ''), false);
+    assert.equal(isPreviewUnlocked('?preview=2027', '   '), false);
+    assert.equal(isPreviewUnlocked('?preview=', ''), false);
+    assert.equal(isPreviewUnlocked('?preview=2027', undefined), false);
   });
 });

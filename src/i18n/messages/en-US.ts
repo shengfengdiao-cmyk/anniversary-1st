@@ -8,9 +8,10 @@ export const MESSAGES_EN_US: LocaleMessages = {
   sections: {
     todaySummary: 'Today Summary',
     timers: 'Time Marks',
-    timeline: 'Our Story',
-    photoWall: 'Our Memories',
+    timeline: 'Our Footprints',
+    photoWall: 'Our Sweet Moments',
     loveLetter: 'First Anniversary Letter',
+    secretSurprise: 'Secret Surprise',
     anniversary: 'Anniversaries',
     wishes: 'Wish List',
     stats: 'Our Numbers',

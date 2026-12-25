@@ -28,6 +28,24 @@ export interface LoveLetterConfig {
   date?: string;
 }
 
+export interface SecretSurpriseConfig {
+  enabled?: boolean;
+  unlockAt: string;
+  previewKey?: string;
+  badge?: string;
+  title?: string;
+  lockedSubtitle?: string;
+  lockedHint?: string;
+  lockedClickMessage?: string;
+  unlockedTitle?: string;
+  unlockedSubtitle?: string;
+  openButtonText?: string;
+  modalBadge?: string;
+  modalTitle?: string;
+  modalIntro?: string;
+  celebrateMessage?: string;
+}
+
 export interface TimeMark {
   label: string;
   icon: string;
@@ -81,6 +99,7 @@ export type SectionKey =
   | 'timeline'
   | 'photoWall'
   | 'loveLetter'
+  | 'secretSurprise'
   | 'anniversary'
   | 'wishes';
 export type MusicPlayMode = 'single' | 'sequence' | 'shuffle';
@@ -137,6 +156,7 @@ export interface Config {
   secretMessage: string;
   photos: Photo[];
   loveLetter?: LoveLetterConfig;
+  secretSurprise?: SecretSurpriseConfig;
   footerText?: string;
   googleAnalyticsId: string;
   siteUrl: string;
@@ -168,6 +188,7 @@ export interface Config {
     timers?: boolean;
     photoWall?: boolean;
     loveLetter?: boolean;
+    secretSurprise?: boolean;
     anniversary?: boolean;
     wishes?: boolean;
     themeToggle?: boolean;

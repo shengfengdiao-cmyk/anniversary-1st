@@ -8,9 +8,10 @@ export const MESSAGES_ZH_CN: LocaleMessages = {
   sections: {
     todaySummary: '今日摘要',
     timers: '时光印记',
-    timeline: '我们的故事',
-    photoWall: '我们的回忆画廊',
+    timeline: '这一年的足迹',
+    photoWall: '我们的甜蜜瞬间',
     loveLetter: '一周年专属情书',
+    secretSurprise: '秘密惊喜',
     anniversary: '纪念日',
     wishes: '愿望清单',
     stats: '我们的数字',
@@ -135,8 +136,8 @@ export const MESSAGES_ZH_CN: LocaleMessages = {
     },
   },
   seo: {
-    keywordsTemplate: '情侣纪念日,一周年纪念,恋爱时光,独家回忆,{boy},{girl},{motto}',
-    descriptionTemplate: '{boy} 与 {girl} 的专属爱页面 · {motto}',
+    keywordsTemplate: '恋爱专属小站,情侣空间,甜蜜瞬间,独家回忆,{boy},{girl},{motto}',
+    descriptionTemplate: '{boy} 与 {girl} 的恋爱专属小站 · {motto}',
   },
   timers: {
     years: '年',

@@ -113,7 +113,8 @@
 
 /* ── Modal / Lightbox Scroll Lock ── */
 .lightbox-open,
-.modal-open {
+.modal-open,
+.surprise-modal-open {
   overflow: hidden;
 }
 
@@ -783,7 +784,7 @@ html[data-theme='light'] .timeline-section {
 .story-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 220;
   background: rgba(18, 12, 18, 0.54);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -1625,7 +1626,7 @@ html[data-theme='light'] .story-header {
 .celebrate-overlay {
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: 320;
   background: radial-gradient(ellipse at center, rgba(16, 10, 26, 0.45) 0%, rgba(10, 6, 18, 0.72) 100%);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
@@ -1647,6 +1648,14 @@ html[data-theme='light'] .celebrate-overlay {
 .celebrate-overlay.celebrate-exit {
   animation: celebrateExit 1.2s ease forwards;
   pointer-events: none;
+}
+
+.celebrate-overlay--surprise.celebrate-exit {
+  animation: celebrateExit 0.55s ease forwards;
+}
+
+.celebrate-overlay--surprise .celebrate-sub-text {
+  animation: celebrateSubFade 0.5s ease 0.9s both;
 }
 
 @keyframes celebrateEnter {
@@ -2228,7 +2237,7 @@ html[data-theme='light'] .gallery-card:hover {
 .photo-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 260;
   background: rgba(14, 10, 16, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

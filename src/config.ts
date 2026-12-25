@@ -34,6 +34,7 @@ export type {
   PasswordConfig,
   PrivacyConfig,
   Photo,
+  SecretSurpriseConfig,
   SectionKey,
   StartupImage,
   StatItem,
