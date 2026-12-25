@@ -153,6 +153,8 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     const resolvedDm = resolveDaysMatter(CONFIG, '/anniversary-1st');
     assert.ok(resolvedDm, 'resolveDaysMatter should resolve configured DaysMatter card');
     assert.equal(resolvedDm.startDate, '2021-10-06');
+    assert.equal(resolvedDm.title, '得偿所愿已经');
+    assert.equal(resolvedDm.footerLabel, '万事如意 · 好事发生');
     assert.equal(resolvedDm.backgroundImage, '/anniversary-1st/daysmatter-bg.webp');
   });
 
@@ -390,5 +392,11 @@ describe('1st Anniversary custom configuration & resolvers', () => {
     assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'public', 'videos')), false, 'public/videos should be deleted');
     assert.equal(MESSAGES_ZH_CN.sections.photoWall, '甜蜜瞬间');
     assert.equal(CONFIG.secretSurprise?.celebrateMessage, '从2026到2027');
+    assert.ok(
+      !String(CONFIG.secretSurprise?.lockedSubtitle ?? '').includes('回忆绘本'),
+      'lockedSubtitle should not contain 回忆绘本',
+    );
+    const diptychPhoto = photos.find((p) => p.url === '/photos/05.webp');
+    assert.equal(diptychPhoto?.fit, 'contain', '/photos/05.webp should use fit: contain');
   });
 });

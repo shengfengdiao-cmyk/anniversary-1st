@@ -108,13 +108,7 @@ const payload = daysMatter
 
       <footer class="daysmatter-footer">
         <span class="daysmatter-footer-pill">
-          <span class="daysmatter-footer-date">{initialDiff.monthNumber}.{initialDiff.dayNumber}</span>
-          {daysMatter.footerLabel && (
-            <>
-              <span class="daysmatter-footer-sep" aria-hidden="true">·</span>
-              <span class="daysmatter-footer-label">{daysMatter.footerLabel}</span>
-            </>
-          )}
+          <span class="daysmatter-footer-label">{daysMatter.footerLabel || '万事如意 · 好事发生'}</span>
         </span>
       </footer>
     </article>

@@ -71,7 +71,8 @@
     },
     {
       "url": "/photos/05.webp",
-      "type": "image"
+      "type": "image",
+      "fit": "contain"
     },
     {
       "url": "/photos/07.webp",
@@ -271,7 +272,7 @@
     "previewKey": "2027",
     "badge": "TIME CAPSULE · 2027.01.01",
     "title": "一周年秘密惊喜",
-    "lockedSubtitle": "里面藏着我们这一年的月度回忆绘本，还有一封写给你的长信",
+    "lockedSubtitle": "里面藏着我们这一年的点滴回忆，还有一封写给你的长信",
     "lockedHint": "这份只属于我们的时间胶囊，会在跨年零点准时为你开启",
     "lockedClickMessage": "🤫 秘密还在封存中哦，再等 {days} 天 {hours} 时 {minutes} 分 {seconds} 秒就能打开啦～",
     "unlockedTitle": "一周年秘密惊喜已解锁",
@@ -298,7 +299,7 @@
     "title": "得偿所愿已经",
     "startDate": "2021-10-06",
     "backgroundImage": "/daysmatter-bg.webp",
-    "footerLabel": "得偿所愿 · 好事发生"
+    "footerLabel": "万事如意 · 好事发生"
   },
   "anniversaries": [
     {

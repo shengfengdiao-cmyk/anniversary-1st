@@ -404,7 +404,7 @@ export function resolveDaysMatter(
   const footerLabel =
     typeof raw.footerLabel === 'string' && raw.footerLabel.trim()
       ? raw.footerLabel.trim()
-      : '得偿所愿 · 好事发生';
+      : '万事如意 · 好事发生';
 
   return {
     enabled: true,

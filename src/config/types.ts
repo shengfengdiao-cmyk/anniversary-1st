@@ -13,6 +13,7 @@ export interface Photo {
   url: string;
   caption?: string;
   type?: 'image' | 'video';
+  fit?: 'cover' | 'contain';
   poster?: string;
   date?: string;
   location?: string;

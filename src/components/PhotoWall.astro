@@ -25,6 +25,7 @@ const photos = rawPhotos.map((p) => {
   return {
     url: resolvedUrl,
     type: isVideo ? ('video' as const) : ('image' as const),
+    fit: p.fit === 'contain' ? ('contain' as const) : ('cover' as const),
     poster: p.poster ? withBase(p.poster) : '',
     caption: p.caption || '',
     date: p.date || '',
@@ -44,6 +45,7 @@ const galleryPayload = {
     <div class="gallery-grid" id="photoWallGrid" aria-label={ui.title}>
       {photos.map((p, i) => {
         const isVideo = p.type === 'video';
+        const isContain = !isVideo && p.fit === 'contain';
         const thumbSrc = isVideo ? (p.poster || p.url) : p.url;
         const buttonLabel = isVideo
           ? `${ui.preview} ${i + 1}（视频）`
@@ -55,9 +57,12 @@ const galleryPayload = {
             style={`--i: ${i % 3}`}
             data-index={i}
             data-type={p.type}
+            data-fit={p.fit}
             aria-label={buttonLabel}
           >
-            <div class={`gallery-media ${isVideo ? 'gallery-media--video' : ''}`}>
+            <div
+              class={`gallery-media ${isVideo ? 'gallery-media--video' : isContain ? 'gallery-media--contain' : ''}`}
+            >
               {isVideo ? (
                 <>
                   {p.poster && (
@@ -86,6 +91,25 @@ const galleryPayload = {
                     <span class="gallery-video-dot"></span>
                     视频
                   </span>
+                </>
+              ) : isContain ? (
+                <>
+                  <img
+                    class="gallery-contain-backdrop"
+                    src={p.url}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="gallery-contain-scrim" aria-hidden="true"></span>
+                  <img
+                    class="gallery-media-img gallery-media-img--contain"
+                    src={p.url}
+                    alt={buttonLabel}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 </>
               ) : (
                 <img

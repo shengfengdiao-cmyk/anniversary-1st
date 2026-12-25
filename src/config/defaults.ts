@@ -98,7 +98,7 @@ export const DEFAULT_CONFIG: Config = {
     title: '得偿所愿已经',
     startDate: '2021-10-06',
     backgroundImage: '/daysmatter-bg.webp',
-    footerLabel: '得偿所愿 · 好事发生',
+    footerLabel: '万事如意 · 好事发生',
   },
   includeDefaultAnniversaries: false,
   anniversaries: [
